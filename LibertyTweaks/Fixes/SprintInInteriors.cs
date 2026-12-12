@@ -25,8 +25,8 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            if (IS_PED_RAGDOLL(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
+            if (IS_PED_RAGDOLL(Main.PlayerHandle)
+                || IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)
                 || IVPhoneInfo.ThePhoneInfo.State > 1000
                 || WeaponHelpers.IsPlayerAiming())
                 return;
@@ -41,7 +41,7 @@ namespace LibertyTweaks
                     if (!DynamicMovement.IsCapsLockActive())
                         return;
                 }
-                int playerPedHandle = Main.PlayerPed.GetHandle();
+                int playerPedHandle = Main.PlayerHandle;
                 uint state = IVPhoneInfo.ThePhoneInfo.State;
                 float moveState = Main.PlayerPed.PedMoveBlendOnFoot.MoveState;
 

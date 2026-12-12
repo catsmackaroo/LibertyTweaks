@@ -34,10 +34,10 @@ namespace LibertyTweaks
         {
             if (!enable || IS_PAUSE_MENU_ACTIVE()) return;
 
-            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
+            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)
                 || IS_PAUSE_MENU_ACTIVE()
-                || IS_CHAR_IN_ANY_BOAT(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+                || IS_CHAR_IN_ANY_BOAT(Main.PlayerHandle)
+                || IS_CHAR_IN_ANY_HELI(Main.PlayerHandle))
             {
                 return;
             }

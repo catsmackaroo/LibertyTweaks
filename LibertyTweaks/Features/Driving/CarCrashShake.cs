@@ -22,8 +22,9 @@ namespace LibertyTweaks
         public static void Init(SettingsFile settings, string section)
         {
             CarCrashShake.section = section;
-            enable = settings.GetBoolean(section, "Camera - Car Crash Shake", false);
-            cameraShakeAmount = settings.GetFloat(section, "Camera - Car Crash Shake Multiplier", 0.25f);
+            var name = "Vehicle Crash Shake";
+            enable = settings.GetBoolean(section, name, false);
+            cameraShakeAmount = settings.GetFloat(section, $"{name} - Multiplier", 0.25f);
 
             if (enable)
                 Main.Log("script initialized...");
@@ -39,7 +40,7 @@ namespace LibertyTweaks
             NativeCamera cam = NativeCamera.GetGameCam();
             if (Main.PlayerPed == null || cam == null) return;
 
-            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerHandle))
             {
                 Reset();
                 return;

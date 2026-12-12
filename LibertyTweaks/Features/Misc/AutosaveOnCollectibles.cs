@@ -15,11 +15,10 @@ namespace LibertyTweaks
         private static int seagullsTLAD;
         private static int seagullsTBoGT;
 
-        private static readonly int delayInMilliseconds = 2500;
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            AutosaveOnCollectibles.section = section;
+            AutosaveOnCollectibles.Section = section;
             enable = settings.GetBoolean(section, "Autosave on Collectibles", false);
 
             if (enable)
@@ -37,9 +36,6 @@ namespace LibertyTweaks
         public static void Tick()
         {
             if (!enable)
-                return;
-
-            if (!CommonHelpers.ShouldExecute(delayInMilliseconds))
                 return;
 
             bool autoSaveStatus = Natives.GET_IS_AUTOSAVE_OFF();

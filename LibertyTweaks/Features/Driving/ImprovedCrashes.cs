@@ -2,11 +2,9 @@
 using IVSDKDotNet;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using static IVSDKDotNet.Native.Natives;
-
-// credits: catsmackaroo
-// wheel 0 = front left, 1 = rear left, 2 = front right, 3 = rear right
 
 namespace LibertyTweaks
 {
@@ -21,13 +19,14 @@ namespace LibertyTweaks
 
         private const int MinorCrashThreshold = 15;
         private const int TireBurstThreshold = 13;
-        private const int WheelDetachThreshold = 40;
-        private const int EngineCutOffThreshold = 40;
+        private const int WheelDetachThreshold = 10;
+        private const int EngineCutOffThreshold = 10;
 
         private static List<int> excludedVehicleIDs;
         private static List<string> excludedVehicleModelsList;
         private static bool firstFrame = true;
         public static string section { get; private set; }
+
         public static void Init(SettingsFile settings, string section)
         {
             ImprovedCrashes.section = section;
@@ -41,8 +40,7 @@ namespace LibertyTweaks
             excludedVehicleModelsList = new List<string>();
             string vehicleModels = settings.GetValue(section, "Improved Car Crashes - Excluded Vehicles", "");
             if (!string.IsNullOrWhiteSpace(vehicleModels))
-                if (!string.IsNullOrWhiteSpace(vehicleModels))
-                    excludedVehicleModelsList.AddRange(vehicleModels.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                excludedVehicleModelsList.AddRange(vehicleModels.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
 
             if (enable)
             {
@@ -50,14 +48,15 @@ namespace LibertyTweaks
                 Main.Log($"Doors: {enableDoors} | Detachables: {enableDetachables} | Tires: {enableTireBursts} | Wheels: {enableWheelDetach} | Engine: {enableEngineCutoff}");
                 Main.Log($"Excluded vehicles: {string.Join(", ", excludedVehicleModelsList)}");
             }
-                
         }
+
         private static int ConvertStringToID(string modelName)
         {
             var num = RAGE.AtStringHash(modelName);
             IVModelInfo.GetModelInfo(num, out var index);
             return index;
         }
+
         public static void IngameStartup()
         {
             if (!enable)
@@ -83,68 +82,97 @@ namespace LibertyTweaks
                 firstFrame = false;
             }
 
-            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
-                || IS_PAUSE_MENU_ACTIVE()
-                || IS_CHAR_IN_ANY_BOAT(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+            // Get all vehicles with significant damage and their damage amount
+            var damagedVehicles = PedAndVehicleHelper.GetVehiclesWithSignificantDamageWithAmount(50);
+
+            //if (damagedVehicles.Count != 0)
+            //    IVGame.ShowSubtitleMessage($"Damaged vehicles: {damagedVehicles.Count}");
+
+            foreach (var kvp in damagedVehicles)
             {
-                Main.CarCrashLevel = 0;
-                return;
+                var vehicleIV = kvp.Key;
+                int damageAmount = kvp.Value;
+
+                if (vehicleIV == null || vehicleIV.GetHandle() == 0 || vehicleIV.InstGta == UIntPtr.Zero || vehicleIV.Matrix.Pos == Vector3.Zero)
+                    continue;
+
+                GET_CAR_MODEL(vehicleIV.GetHandle(), out uint carModel);
+
+                if (IS_THIS_MODEL_A_BIKE(carModel))
+                    continue;
+
+                if (excludedVehicleIDs.Contains((int)carModel))
+                    continue;
+
+                HandleCarCrashes(vehicleIV, damageAmount);
             }
-
-            IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
-
-            if (excludedVehicleIDs.Contains(vehicleIV.ModelIndex))
-                return;
-
-            // Avoid fucking up from weapons
-            if (WeaponHelpers.HasCarBeenDamagedByAnyWeapon(vehicleIV))
-            {
-                Main.TheDelayedCaller.Add(TimeSpan.FromSeconds(0.1), "Main", () =>
-                {
-                    CLEAR_CAR_LAST_WEAPON_DAMAGE(vehicleIV.GetHandle());
-                });
-                return;
-            }
-
-            if (Main.CarCrashLevel > 0)
-                HandleCarCrashes(vehicleIV);
-
         }
-        private static void HandleCarCrashes(IVVehicle vehicleIV)
+
+        private static void HandleCarCrashes(IVVehicle vehicleIV, int damageAmount)
         {
             bool only2wheels = vehicleIV.WheelCount <= 2;
             uint randomPart = GenerateUniqueRandomPart(vehicleIV, only2wheels);
+            
+            if (vehicleIV.GetHandle() == 0 || vehicleIV.InstGta == UIntPtr.Zero || randomPart == 0)
+                return;
 
-            if (Main.CarCrashLevel >= 2)
+            int crashLevel = 0;
+            if (damageAmount > 400) crashLevel = 4;
+            else if (damageAmount > 200) crashLevel = 3;
+            else if (damageAmount > 100) crashLevel = 2;
+            else if (damageAmount > 0) crashLevel = 1;
+
+            if (crashLevel >= 2)
             {
-                int rndMax = 100 - (Main.CarCrashLevel * 10);
+                int rndMax = 100 - (crashLevel * 10);
                 int rnd = Main.GenerateRandomNumber(0, rndMax);
                 HandleMinorCrashes(rnd, vehicleIV, randomPart);
             }
 
-            if (Main.CarCrashLevel >= 3 && vehicleIV.WheelCount != 0)
+            if (crashLevel >= 3 && vehicleIV.WheelCount != 0)
             {
-                int rndMax = 10 - Main.CarCrashLevel;
+                int rndMax = 10 - crashLevel;
                 int rnd = Main.GenerateRandomNumber(0, rndMax);
                 HandleHarshCrashes(rnd, vehicleIV);
             }
         }
         private static void HandleMinorCrashes(int rnd, IVVehicle vehicleIV, uint randomPart)
         {
+            if (vehicleIV.GetHandle() == 0 || vehicleIV.InstGta == UIntPtr.Zero)
+                return;
+
             if (rnd <= MinorCrashThreshold && vehicleIV.DoorCount != 0 && enableDoors)
                 OpenAndBreakCarDoor(vehicleIV);
-
-            if (rnd <= MinorCrashThreshold && randomPart != 0 && enableDetachables)
-                IVPhInstGta.FromUIntPtr(vehicleIV.InstGta).DetachFragmentGroup(randomPart);
-
+            
             if (rnd <= TireBurstThreshold && vehicleIV.WheelCount != 0 && enableTireBursts)
                 DetermineTireToBurst(vehicleIV, rnd);
+
+            if (rnd <= MinorCrashThreshold && randomPart != 0 && enableDetachables)
+            {
+                if (Vector3.Distance(Main.PlayerPos, vehicleIV.Matrix.Pos) > 10)
+                    return;
+
+                if (vehicleIV.InstGta != UIntPtr.Zero)
+                {
+                    try
+                    {
+                        IVPhInstGta phInst = IVPhInstGta.FromUIntPtr(vehicleIV.InstGta);
+                        phInst.DetachFragmentGroup(randomPart);
+                    }
+                    catch (Exception ex)
+                    {
+                        Main.LogError($"Failed to detach fragment group {randomPart} for vehicle {vehicleIV.GetHandle()}: {ex.Message}");
+                    }
+                }
+            }
         }
         private static void HandleHarshCrashes(int rnd, IVVehicle vehicleIV)
         {
             if (enableEngineCutoff)
                 CutOffEngine(rnd, vehicleIV);
+
+            if (Vector3.Distance(Main.PlayerPos, vehicleIV.Matrix.Pos) > 10f)
+                return;
 
             if (enableWheelDetach)
                 DetermineWheels(rnd, vehicleIV);
@@ -152,6 +180,10 @@ namespace LibertyTweaks
 
         private static uint GenerateUniqueRandomPart(IVVehicle vehicleIV, bool only2wheels)
         {
+
+            GET_CAR_MODEL(vehicleIV.GetHandle(), out uint model);
+            if (IS_THIS_MODEL_A_BOAT(model)) return 0;
+
             uint randomPart = (uint)Main.GenerateRandomNumber(1, 27);
             IVVehicleWheel vehWheel1 = vehicleIV.Wheels[0];
             IVVehicleWheel vehWheel2 = vehicleIV.Wheels[1];
@@ -217,10 +249,6 @@ namespace LibertyTweaks
             IVVehicleWheel vehWheel = vehicleIV.Wheels[tireIndex];
             if (vehWheel != null && vehWheel.TireHealth != 0)
             {
-                vehWheel.TireHealth = 0;
-            }
-            else
-            {
                 BURST_CAR_TYRE(vehicleIV.GetHandle(), (uint)tireIndex);
             }
         }
@@ -228,9 +256,6 @@ namespace LibertyTweaks
         {
             if (rnd <= EngineCutOffThreshold)
             {
-                vehicleIV.EngineHealth = 0;
-                vehicleIV.Health = 0;
-                vehicleIV.PetrolTankHealth = 0;
                 SET_CAR_ENGINE_ON(vehicleIV.GetHandle(), false, false);
             }
         }
@@ -310,7 +335,7 @@ namespace LibertyTweaks
                 return (isBackDeformed, isFrontDeformed);
             }
             return (false, false);
-        }
+        }       
 
     }
 }

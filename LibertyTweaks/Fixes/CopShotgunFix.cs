@@ -24,7 +24,7 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            foreach (var kvp in PedHelper.PedHandles)
+            foreach (var kvp in PedAndVehicleHelper.PedHandles)
             {
                 int pedHandle = kvp.Value;
 

@@ -31,6 +31,10 @@ namespace LibertyTweaks
         private static readonly int[] nonRagdollShotgunWeapons = { 49, 50, 51, 54, 55 };
 
         public static string section { get; private set; }
+
+        private static readonly Queue<int> pedProcessQueue = new Queue<int>();
+        private const int MaxPedsPerTick = 4; 
+
         public static void Init(SettingsFile settings, string section)
         {
             ArmoredCops.section = section;
@@ -58,7 +62,7 @@ namespace LibertyTweaks
             if (!loadVests)
                 return;
 
-            IVCDStream.AddImage("IVSDKDotNet/scripts/LibertyTweaks/ArmoredCopFiles/armoredCops.img", 1, -1);
+            IVCDStream.AddImage("IVSDKDotNet/scripts/LibertyTweaks/ArmoredCops/armoredCops.img", 1, -1);
             Main.Log("loaded armoredCops.img...");
         }
 
@@ -67,19 +71,30 @@ namespace LibertyTweaks
             if (!enableArmored && !enableLessRagdollNOoSE && !enableNoHeadshotNOoSE)
                 return;
 
-            foreach (var kvp in PedHelper.PedHandles)
+            foreach (var kvp in PedAndVehicleHelper.PedHandles)
             {
                 int pedHandle = kvp.Value;
+                if (!pedProcessQueue.Contains(pedHandle) && !IS_CHAR_DEAD(pedHandle))
+                    pedProcessQueue.Enqueue(pedHandle);
+            }
 
+            int processed = 0;
+            int queueCount = pedProcessQueue.Count;
+            while (processed < MaxPedsPerTick && queueCount-- > 0 && pedProcessQueue.Count > 0)
+            {
+                int pedHandle = pedProcessQueue.Dequeue();
                 if (IS_CHAR_DEAD(pedHandle))
                     continue;
 
+                
                 GET_CHAR_MODEL(pedHandle, out uint pedModel);
 
                 if (pedModel == nooseModel)
                     HandleNOoSEBehavior(pedHandle);
                 else if (pedModel == policeModel)
                     HandleArmoredCops(pedHandle);
+
+                processed++;
             }
 
             RemoveInvalidCops();
@@ -91,6 +106,12 @@ namespace LibertyTweaks
                 return;
 
             IVPed noosePed = NativeWorld.GetPedInstanceFromHandle(pedHandle);
+
+            if (!copsWithArmor.Contains(pedHandle))
+            {
+                ADD_ARMOUR_TO_CHAR(pedHandle, 100);
+                copsWithArmor.Add(pedHandle);
+            }
 
             if (noosePed == null)
                 return;
@@ -151,7 +172,7 @@ namespace LibertyTweaks
 
         private static bool IsSniperWeapon()
         {
-            GET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), out int currentWeapon);
+            GET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, out int currentWeapon);
             return currentWeapon == (int)eWeaponType.WEAPON_SNIPERRIFLE
                 || currentWeapon == (int)eWeaponType.WEAPON_M40A1
                 || currentWeapon == (int)eWeaponType.WEAPON_EPISODIC_15;

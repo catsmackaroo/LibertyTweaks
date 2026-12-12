@@ -1,4 +1,5 @@
-﻿using IVSDKDotNet;
+﻿using CCL.GTAIV;
+using IVSDKDotNet;
 using System.Windows.Forms;
 using static IVSDKDotNet.Native.Natives;
 
@@ -27,6 +28,7 @@ namespace LibertyTweaks
         {
             if (!enable || IS_PAUSE_MENU_ACTIVE()) return;
 
+            //PLAY_SOUND_FRONTEND(-1, "RADIO_CLICK");
             SKIP_RADIO_FORWARD();
         }
     }

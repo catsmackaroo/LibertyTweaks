@@ -82,6 +82,7 @@ namespace LibertyTweaks
 
         private static void DisableHud()
         {
+            //PLAY_SOUND_FRONTEND(-1, "FRONTEND_MENU_MP_UNREADY");
             IVMenuManager.RadarMode = radarOff;
             IVMenuManager.HudOn = false;
             IVGame.ShowSubtitleMessage("", 0);
@@ -89,6 +90,7 @@ namespace LibertyTweaks
 
         private static void EnableHud()
         {
+            //PLAY_SOUND_FRONTEND(-1, "FRONTEND_MENU_MP_READY");
             IVMenuManager.RadarMode = originalRadarMode;
             IVMenuManager.HudOn = true;
         }

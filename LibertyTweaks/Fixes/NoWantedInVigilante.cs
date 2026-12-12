@@ -10,6 +10,8 @@ namespace LibertyTweaks
     internal class NoWantedInVigilante
     {
         private static bool enable;
+        private static bool alteredMax = false;
+        private static uint originalMaxWantedLevel = 0;
         public static string section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
@@ -25,19 +27,24 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            SET_PLAYER_FAST_RELOAD(Main.PlayerIndex, true);
-
             try
             {
                 if (NativeGame.IsScriptRunning("vigilante") || NativeGame.IsScriptRunning("mostwanted"))
                 {
-                    STORE_WANTED_LEVEL(Main.PlayerIndex, out uint wantedLevel);
-
-                    if (wantedLevel != 0 && wantedLevel <= 3)
+                    if (!alteredMax)
                     {
-                        ALTER_WANTED_LEVEL(Main.PlayerIndex, 0);
-                        APPLY_WANTED_LEVEL_CHANGE_NOW(Main.PlayerIndex);
+                        GET_MAX_WANTED_LEVEL(out originalMaxWantedLevel);
+                        alteredMax = true;
                     }
+
+                    SET_MAX_WANTED_LEVEL(0);
+                    APPLY_WANTED_LEVEL_CHANGE_NOW(Main.PlayerIndex);
+                }
+                else if (alteredMax)
+                {
+                    SET_MAX_WANTED_LEVEL(originalMaxWantedLevel);
+                    APPLY_WANTED_LEVEL_CHANGE_NOW(Main.PlayerIndex);
+                    alteredMax = false;
                 }
             }
             catch (Exception ex)

@@ -11,24 +11,24 @@ namespace LibertyTweaks
 
     internal class WeaponProgression
     {
-        private static bool enable;
-        private static bool enableLogging;
-        private static bool firstFrame = true;
-        private static bool hasSaved = true;
+        public static bool enable;
+        public static bool enableLogging;
+        public static bool firstFrame = true;
+        public static bool hasSaved = true;
 
         // Optimization stuff
-        private static int frameCounter = 0;
-        private static readonly int checkInterval = 30;
+        public static int frameCounter = 0;
+        public static readonly int checkInterval = 30;
 
         // Constants to represent weapon slots
-        private const int SLOT_PISTOL = 0; // 2
-        private const int SLOT_SHOTGUN = 1; // 3
-        private const int SLOT_SMG = 2; // 4
-        private const int SLOT_RIFLE = 3; // 5
-        private const int SLOT_SNIPER = 4; // 6
-        private const int SLOT_SPECIAL = 5; // 7
-        private const int SLOT_GRENADE = 6; // 8
-        private const int SLOT_COUNT = 7;
+        public const int SLOT_PISTOL = 0; // 2
+        public const int SLOT_SHOTGUN = 1; // 3
+        public const int SLOT_SMG = 2; // 4
+        public const int SLOT_RIFLE = 3; // 5
+        public const int SLOT_SNIPER = 4; // 6
+        public const int SLOT_SPECIAL = 5; // 7
+        public const int SLOT_GRENADE = 6; // 8
+        public const int SLOT_COUNT = 7;
 
         // Matching the above slots to their game IDs 
         private static readonly Dictionary<int, uint> SlotToGameID = new Dictionary<int, uint>
@@ -43,7 +43,7 @@ namespace LibertyTweaks
         };
 
         // Matching the above slots to legible names for notifications
-        private static readonly Dictionary<int, string> SlotNames = new Dictionary<int, string>
+        public static readonly Dictionary<int, string> SlotNames = new Dictionary<int, string>
         {
             { SLOT_PISTOL, "Pistols" },
             { SLOT_SHOTGUN, "Shotguns" },
@@ -55,15 +55,15 @@ namespace LibertyTweaks
         };
 
         // Arrays to store levels for each slot
-        private static readonly int[] savedWeaponLevels = new int[SLOT_COUNT];
-        private static readonly int[] activeWeaponLevels = new int[SLOT_COUNT];
+        public static readonly int[] savedWeaponLevels = new int[SLOT_COUNT];
+        public static readonly int[] activeWeaponLevels = new int[SLOT_COUNT];
 
         // Defines thresholds for level progression
         // Default for other possible slots (whatever they may be)
-        private static readonly int[] levelThresholds = { 25, 50, 100, 200 };
+        public static readonly int[] levelThresholds = { 25, 50, 100, 200 };
 
         // Specifics
-        private static readonly Dictionary<int, int[]> slotLevelThresholds = new Dictionary<int, int[]>
+        public static readonly Dictionary<int, int[]> slotLevelThresholds = new Dictionary<int, int[]>
         {
             { SLOT_PISTOL, new[] { 20, 40, 60, 80 } },       // Pistols mid
             { SLOT_SHOTGUN, new[] { 15, 30, 50, 120 } },     // Shotguns are risky, especially in early levels
@@ -86,7 +86,7 @@ namespace LibertyTweaks
         private static int lastInventoryCount = 0;
 
         // Weapon stat mappings for each slot
-        private static readonly Dictionary<int, int[]> slotStats = new Dictionary<int, int[]>
+        public static readonly Dictionary<int, int[]> slotStats = new Dictionary<int, int[]>
         {
             { SLOT_PISTOL, new[] { 382, 383, 401, 403 } }, // Pistol, Deagle, Auto9mm, Automag44
             { SLOT_SHOTGUN, new[] { 384, 385, 396, 400, 404, 405 } }, // Shotguns
@@ -97,7 +97,7 @@ namespace LibertyTweaks
             { SLOT_GRENADE, new[] { 379, 380, 402, 410 } } // Grenades
         };
 
-        private static float[] levelMultipliersMaxAmmo = new float[]
+        public static float[] levelMultipliersMaxAmmo = new float[]
         {
             0.6f, // 0 // added
             0.7f, // 1
@@ -106,7 +106,7 @@ namespace LibertyTweaks
             1.0f // 4
         };
 
-        private static float[] levelMultipliersRange = new float[]
+        public static float[] levelMultipliersRange = new float[]
         {
             1.0f, // 0 
             1.1f, // 1 // added
@@ -115,7 +115,7 @@ namespace LibertyTweaks
             1.4f // 4
         };
 
-        private static float[] levelMultipliersFirerate = new float[]
+        public static float[] levelMultipliersFirerate = new float[]
         {
             0.95f, // 0 
             0.95f, // 1
@@ -125,7 +125,7 @@ namespace LibertyTweaks
 
         };
 
-        private static float[] levelMultipliersAccuracy = new float[]
+        public static float[] levelMultipliersAccuracy = new float[]
         {
             1.0f, // 0 
             1.0f, // 1
@@ -134,7 +134,7 @@ namespace LibertyTweaks
             0.8f // 4
         };
 
-        private static float[] levelMultipliersDamage = new float[]
+        public static float[] levelMultipliersDamage = new float[]
         {
             1.0f, // 0 
             1.0f, // 1
@@ -143,10 +143,10 @@ namespace LibertyTweaks
             1.15f // 4 // added
         };
 
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile Settings, string section)
         {
-            WeaponProgression.section = section;
+            WeaponProgression.Section = section;
             enable = Settings.GetBoolean(section, "Weapon Progression", false);
             enableLogging = Settings.GetBoolean(section, "Weapon Progression - Verbose Logging", false);
             levelMultipliersMaxAmmo = CommonHelpers.ParseFloatArray(Settings.GetValue(section, "Weapon Progression - Max Ammo Multipliers", "0.6,0.7,0.8,0.9,1.0"));
@@ -209,10 +209,6 @@ namespace LibertyTweaks
             for (int slot = 0; slot < SLOT_COUNT; slot++)
             {
                 int savedLevel = Main.GetTheSaveGame().GetInteger($"Slot{slot}WeaponLevel");
-                if (savedLevel == null)
-                {
-                    savedLevel = 0;
-                }
                 savedWeaponLevels[slot] = savedLevel;
                 activeWeaponLevels[slot] = savedLevel;
             }
@@ -297,7 +293,7 @@ namespace LibertyTweaks
             return inventoryCountChanged || inventoryContentChanged;
         }
 
-        private static double GetTotalKillsForSlot(int slot)
+        public static double GetTotalKillsForSlot(int slot)
         {
             return slotStats[slot].Sum(stat => GET_INT_STAT(stat)); // Fetch and sum kills dynamically
         }

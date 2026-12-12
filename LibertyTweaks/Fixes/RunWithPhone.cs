@@ -10,11 +10,12 @@ namespace LibertyTweaks
     {
         private static bool enable;
         private static bool enableRun;
+        private static bool toggled = false;
         private static float moveStateMax = 2f;
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            RunWithPhone.section = section;
+            RunWithPhone.Section = section;
             enable = settings.GetBoolean(section, "Jog With Phone", false);
             enableRun = settings.GetBoolean(section, "Run With Phone", false);
 
@@ -35,26 +36,33 @@ namespace LibertyTweaks
             if (!enable && !enableRun)
                 return;
 
-            if (IS_PED_RAGDOLL(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
+            if (IS_PED_RAGDOLL(Main.PlayerHandle)
+                || IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)
                 || WeaponHelpers.GetCurrentWeaponType() != 46)
                 return;
 
-            int playerPedHandle = Main.PlayerPed.GetHandle();
             uint state = IVPhoneInfo.ThePhoneInfo.State;
 
-            if (state > 1000)
+            if (state >= 1000 || IS_MOBILE_PHONE_CALL_ONGOING())
             {
+                //if (!HAVE_ANIMS_LOADED("move_fast"))
+                //    REQUEST_ANIMS("move_fast");
+
                 float moveState = Main.PlayerPed.PedMoveBlendOnFoot.MoveState;
 
-                if (NativeControls.IsGameKeyPressed(0, GameKey.Sprint))
+                if (NativeControls.IsGameKeyPressed(0, GameKey.Sprint) && !toggled)
                 {
+                    //SET_ANIM_GROUP_FOR_CHAR(Main.PlayerHandle, "move_fast");
                     if (moveState < moveStateMax && moveState != 0)
                         moveState += 0.05f;
 
                     moveState = CommonHelpers.Clamp(moveState, 0.0f, moveStateMax);
                     Main.PlayerPed.PedMoveBlendOnFoot.MoveState = moveState;
                 }
+                //else
+                //{
+                //    SET_ANIM_GROUP_FOR_CHAR(Main.PlayerHandle, "move_player");
+                //}
             }
         }
     }

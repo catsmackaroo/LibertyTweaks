@@ -53,13 +53,17 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            foreach (var kvp in PedHelper.PedHandles)
+            foreach (var kvp in PedAndVehicleHelper.PedHandles)
             {
                 int pedHandle = kvp.Value;
+
+                if (IS_CHAR_DEAD(pedHandle))
+                    continue;
+
                 HandlePen(pedHandle);
             }
 
-            HandlePen(Main.PlayerPed.GetHandle());
+            HandlePen(Main.PlayerHandle);
         }
         private static void HandlePen(int handle)
         {

@@ -34,9 +34,9 @@ namespace LibertyTweaks
             if (!enable || IS_PAUSE_MENU_ACTIVE()) return;
 
             NativeCamera cam = NativeCamera.GetGameCam();
-            if (Main.PlayerPed == null || cam == null || !IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())) return;
+            if (Main.PlayerPed == null || Main.PlayerHandle == 0) return;
 
-            GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int vehicle);
+            GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int vehicle);
             IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
             HandleCarCamHeight(vehicle, vehicleIV, cam);
             
@@ -44,9 +44,17 @@ namespace LibertyTweaks
 
         private static void HandleCarCamHeight(int vehicle, IVVehicle vehicleIV, NativeCamera cam)
         {
+            float combinedIntensity;
+            if (vehicle == 0 || vehicleIV == null || vehicleIV.IsDead())
+            {
+                combinedIntensity = 0;
+                ApplyCameraHeight(combinedIntensity, cam, lerpFactor);
+                return;
+            }
+
             GET_CAR_SPEED(vehicle, out float speed);
             float speedIntensity = CalculateSpeedIntensity(speed);
-            float combinedIntensity = speedIntensity * heightMultiplier;
+            combinedIntensity = speedIntensity * heightMultiplier;
 
             float distance = Vector3.Distance(cam.Position, Main.PlayerPos);
             if (distance < 2.5f)
@@ -60,7 +68,7 @@ namespace LibertyTweaks
 
             // Drive-by
             if (WeaponHelpers.IsTryingToDriveBy()
-                && distance > 2.5f)
+                && distance > 2.5f || (FirstPerson.enable &&  FirstPerson.fpCam != null && FirstPerson.fpCam.IsActive))
             {
                 combinedIntensity = 0;
             }

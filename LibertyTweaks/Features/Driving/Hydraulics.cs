@@ -9,117 +9,128 @@ namespace LibertyTweaks
 {
     internal class Hydraulics
     {
-        private static bool enable;
+        public static bool enable;
         private static bool HasHydraulicsInstalled = false;
-        private static bool hydraulics = false;
-        private static DateTime lastToggleTime = DateTime.MinValue;
-        private static readonly TimeSpan toggleDelay = TimeSpan.FromSeconds(0.75); // 1 second delay
-
-        public static void Init(SettingsFile settings)
+        public static string section { get; private set; }
+        public static void Init(SettingsFile settings, string section)
         {
-            enable = settings.GetBoolean("Car Hydraulics", "Enable", true);
+            Hydraulics.section = section;
+            enable = settings.GetBoolean(section, "Hydraulics", false);
 
             if (enable)
                 Main.Log("script initialized...");
         }
-
+        private static Vector3[] defaultWheelPositions = null;
+        private static float hydraulicOffset = -0.35f;
+        private static float idleOffset = -0.01f;
+        private static float resetSpeed = 0.02f; 
         public static void Tick()
         {
             if (!enable || IS_PAUSE_MENU_ACTIVE()) return;
 
-            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
+            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)
                 || IS_PAUSE_MENU_ACTIVE()
-                || IS_CHAR_IN_ANY_BOAT(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+                || IS_CHAR_IN_ANY_BOAT(Main.PlayerHandle)
+                || IS_CHAR_IN_ANY_HELI(Main.PlayerHandle))
             {
                 return;
             }
 
-            IVVehicle playerVehicle = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
             IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
-            HasHydraulicsInstalled = vehicleIV.HandlingFlags.HydraulicInst;
+            HasHydraulicsInstalled = vehicleIV.HandlingFlags.HydraulicInst ||
+                (Main.PlayerVehicle.GetHandle() == PersonalVehicleHandler.TrackedVehicle.GetHandle() && !TrackedVehicle.CurrentVehicleData.IsImpounded && TrackedVehicle.CurrentVehicleData.HasHydraulics);
+            if (!HasHydraulicsInstalled) return;
 
-            if (NativeControls.IsGameKeyPressed(0, GameKey.Jump)
-                && DateTime.Now - lastToggleTime > toggleDelay
-                && !IS_CAR_IN_AIR_PROPER(vehicleIV.GetHandle())
-                && vehicleIV.GetSpeed() < 5)
+
+            if (defaultWheelPositions == null || defaultWheelPositions.Length != vehicleIV.Wheels.Length)
             {
-                int[] wheelIndices = null;
-
-                // Check for numpad inputs
-                if (Keyboard.IsKeyDown(Key.NumPad8))
-                {
-                    wheelIndices = new int[] { 0, 1 }; // Wheel 0 & 1
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad4))
-                {
-                    wheelIndices = new int[] { 0, 2 }; // Wheel 0 & 2
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad6))
-                {
-                    wheelIndices = new int[] { 1, 3 }; // Wheel 1 & 3
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad2))
-                {
-                    wheelIndices = new int[] { 2, 3 }; // Wheel 2 & 3
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad8) && Keyboard.IsKeyDown(Key.NumPad4))
-                {
-                    wheelIndices = new int[] { 0 }; // Wheel 0
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad2) && Keyboard.IsKeyDown(Key.NumPad6))
-                {
-                    wheelIndices = new int[] { 1 }; // Wheel 1
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad2) && Keyboard.IsKeyDown(Key.NumPad4))
-                {
-                    wheelIndices = new int[] { 2 }; // Wheel 2
-                }
-                else if (Keyboard.IsKeyDown(Key.NumPad8) && Keyboard.IsKeyDown(Key.NumPad6))
-                {
-                    wheelIndices = new int[] { 3 }; // Wheel 3
-                }
-
-                if (wheelIndices != null)
-                {
-                    foreach (int wheelIndex in wheelIndices)
-                    {
-                        if (HasHydraulicsInstalled == true && !hydraulics)
-                        {
-                            Vector3 desiredPos = vehicleIV.Wheels[wheelIndex].Position += new Vector3(0, 0, -0.4f);
-
-                            if (vehicleIV.Wheels[wheelIndex].Position != desiredPos)
-                                vehicleIV.Wheels[wheelIndex].Position += new Vector3(0, 0, -0.01f);
-
-                            if (vehicleIV.Wheels[wheelIndex].Position == desiredPos)
-                                hydraulics = true;
-                        }
-                        else if (HasHydraulicsInstalled && hydraulics)
-                        {
-                            Vector3 desiredPos = vehicleIV.Wheels[wheelIndex].Position += new Vector3(0, 0, 0.4f);
-
-                            if (vehicleIV.Wheels[wheelIndex].Position != desiredPos)
-                                vehicleIV.Wheels[wheelIndex].Position += new Vector3(0, 0, 0.01f);
-
-                            if (vehicleIV.Wheels[wheelIndex].Position == desiredPos)
-                                hydraulics = false;
-                        }
-                    }
-                    lastToggleTime = DateTime.Now;
-                }
+                defaultWheelPositions = new Vector3[vehicleIV.Wheels.Length];
+                for (int i = 0; i < vehicleIV.Wheels.Length; i++)
+                    defaultWheelPositions[i] = vehicleIV.Wheels[i].Position;
             }
 
-            //if (vehicleIV.GetSpeed() > 10/* && hydraulics*/)
-            //{
-            //NativeGame.RadarZoom = 101;
-            //Vector3 desiredPos = vehicleIV.Wheels[0].Position += new Vector3(0, 0, 0.4f);
+            // Numpad input mapping
+            bool np8 = Keyboard.IsKeyDown(Key.NumPad8);
+            bool np2 = Keyboard.IsKeyDown(Key.NumPad2);
+            bool np4 = Keyboard.IsKeyDown(Key.NumPad4);
+            bool np6 = Keyboard.IsKeyDown(Key.NumPad6);
+            bool np5 = Keyboard.IsKeyDown(Key.NumPad5);
 
-            //if (vehicleIV.Wheels[0].Position != desiredPos)
-            //    vehicleIV.Wheels[0].Position += new Vector3(0, 0, 0.01f);
+            // Collect all wheel indices that should be "up"
+            var wheelsUp = new System.Collections.Generic.HashSet<int>();
 
-            //if (vehicleIV.Wheels[0].Position == desiredPos)
-            //    hydraulics = false;
-            //}
+            if (np8 && np4) wheelsUp.Add(0); // Front Left
+            else if (np8 && np6) wheelsUp.Add(2); // Front Right
+            else if (np2 && np4) wheelsUp.Add(1); // Rear Left
+            else if (np2 && np6) wheelsUp.Add(3); // Rear Right
+            else if (np8) { wheelsUp.Add(0); wheelsUp.Add(2); } // Front
+            else if (np2) { wheelsUp.Add(1); wheelsUp.Add(3); } // Rear
+            else if (np4) { wheelsUp.Add(0); wheelsUp.Add(1); } // Left
+            else if (np6) { wheelsUp.Add(2); wheelsUp.Add(3); } // Right
+            else if (np5) { wheelsUp.Add(0); wheelsUp.Add(1); wheelsUp.Add(2); wheelsUp.Add(3); } // All Up
+
+            // Only apply hydraulics if not in air
+            if (!IS_CAR_IN_AIR_PROPER(vehicleIV.GetHandle()))
+            {
+                for (int i = 0; i < vehicleIV.Wheels.Length; i++)
+                {
+                    float currentZ = vehicleIV.Wheels[i].Position.Z;
+                    float targetZ = wheelsUp.Contains(i)
+                        ? defaultWheelPositions[i].Z + hydraulicOffset
+                        : defaultWheelPositions[i].Z + idleOffset;
+
+                    float diffZ = targetZ - currentZ;
+                    if (Math.Abs(diffZ) > resetSpeed)
+                    {
+                        float step = Math.Sign(diffZ) * resetSpeed;
+                        if (Math.Abs(step) > Math.Abs(diffZ))
+                            step = diffZ;
+                        vehicleIV.Wheels[i].Position = new Vector3(
+                            vehicleIV.Wheels[i].Position.X,
+                            vehicleIV.Wheels[i].Position.Y,
+                            currentZ + step
+                        );
+                    }
+                    else
+                    {
+                        vehicleIV.Wheels[i].Position = new Vector3(
+                            vehicleIV.Wheels[i].Position.X,
+                            vehicleIV.Wheels[i].Position.Y,
+                            targetZ
+                        );
+                    }
+                }
+            }
+            else
+            {
+                // If in air, always reset all wheels to default (no idle offset)
+                for (int i = 0; i < vehicleIV.Wheels.Length; i++)
+                {
+                    float currentZ = vehicleIV.Wheels[i].Position.Z;
+                    float targetZ = defaultWheelPositions[i].Z;
+                    float diffZ = targetZ - currentZ;
+                    if (Math.Abs(diffZ) > resetSpeed)
+                    {
+                        float step = Math.Sign(diffZ) * resetSpeed;
+                        if (Math.Abs(step) > Math.Abs(diffZ))
+                            step = diffZ;
+                        vehicleIV.Wheels[i].Position = new Vector3(
+                            vehicleIV.Wheels[i].Position.X,
+                            vehicleIV.Wheels[i].Position.Y,
+                            currentZ + step
+                        );
+                    }
+                    else
+                    {
+                        vehicleIV.Wheels[i].Position = new Vector3(
+                            vehicleIV.Wheels[i].Position.X,
+                            vehicleIV.Wheels[i].Position.Y,
+                            targetZ
+                        );
+                    }
+                }
+
+            }
         }
     }
 }

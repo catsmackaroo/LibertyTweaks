@@ -10,10 +10,10 @@ namespace LibertyTweaks
         private static bool enable;
         private static bool hudState = true;
         private static bool hudWasDisabledBeforeAiming;
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            DisableCrosshairWithNoHUD.section = section;
+            DisableCrosshairWithNoHUD.Section = section;
             enable = settings.GetBoolean(section, "Disable Crosshair When No HUD", false);
 
             if (enable)

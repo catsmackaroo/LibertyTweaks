@@ -1,4 +1,6 @@
 using IVSDKDotNet;
+using LibertyTweaks;
+using System;
 using System.Drawing;
 using System.Numerics;
 using System.Windows.Forms;
@@ -52,23 +54,42 @@ internal class CustomIVSave
     /// Or, it will load an already existing custom save file, named the same as your script but with the ".save" extension.
     /// </summary>
     /// <param name="targetScript">The target <see cref="Script"/> this custom save file is for.</param>
+    /// <param name="localLibertyTweaksData">Determines if the local LibertyTweaks data should be used.</param>
+    /// <param name="libertyTweaksDataLocation">The custom path for LibertyTweaks data, if not using local data.</param>
     /// <returns>A new instance of the <see cref="CustomIVSave"/> class, with which you can store data for the currently loaded save slot. Or <see langword="null"/> if the custom save file could neither be loaded or created.</returns>
-    public static CustomIVSave CreateOrLoadSaveGameData(Script targetScript)
+    public static CustomIVSave CreateOrLoadSaveGameData(
+        Script targetScript,
+        bool localLibertyTweaksData,
+        string libertyTweaksDataLocation)
     {
-        // Get file name for savegame settings file
         string scriptName = "LibertyTweaks";
         string fileName;
 
-        if (string.IsNullOrWhiteSpace(targetScript.ScriptResourceFolder))
-            fileName = string.Format("{0}\\IVSDKDotNet\\scripts\\{1}.save", IVGame.GameStartupPath, scriptName);
+        if (localLibertyTweaksData)
+        {
+            // Use local resource folder
+            if (string.IsNullOrWhiteSpace(targetScript.ScriptResourceFolder))
+                fileName = string.Format("{0}\\IVSDKDotNet\\scripts\\{1}.save", IVGame.GameStartupPath, scriptName);
+            else
+                fileName = string.Format("{0}\\{1}.save", targetScript.ScriptResourceFolder, scriptName);
+
+            Main.Log("Using localized LibertyTweaks save data.");
+        }
         else
-            fileName = string.Format("{0}\\{1}.save", targetScript.ScriptResourceFolder, scriptName);
+        {
+            // Use custom location from ini
+            string resolvedPath = libertyTweaksDataLocation
+                .Replace("%localappdata%", Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))
+                .Replace("/", "\\"); // Ensure Windows path format
+
+            fileName = string.Format("{0}\\{1}.save", resolvedPath, scriptName);
+            Main.Log(resolvedPath + " is set to be the custom save file location for LibertyTweaks.");
+        }
 
         // Create or load settings file
         SettingsFile settings;
 
         if (System.IO.File.Exists(fileName))
-        // Load
         {
             settings = new SettingsFile(fileName);
 
@@ -76,8 +97,9 @@ internal class CustomIVSave
                 return new CustomIVSave(settings);
         }
         else
-        // Create and save
         {
+            Main.Log("LibertyTweaks.save data missing! Creating new custom save file...");
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fileName));
             System.IO.File.WriteAllText(fileName, "");
 
             settings = new SettingsFile(fileName);
@@ -91,7 +113,10 @@ internal class CustomIVSave
                 settings.AddSection(((IVSaveGameSlot)i).ToString());
 
             if (settings.Save())
+            {
+                Main.Log("Custom save file created successfully!");
                 return new CustomIVSave(settings);
+            }
         }
 
         return null;

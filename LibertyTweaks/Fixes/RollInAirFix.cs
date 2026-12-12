@@ -30,10 +30,10 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            isRollingLeft = IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), "ev_dives", "plyr_roll_left") || IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), "move_crouch_rifle", "crouch_roll_l");
-            isRollingRight = IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), "ev_dives", "plyr_roll_right") || IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), "move_crouch_rifle", "crouch_roll_r");
+            isRollingLeft = IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "ev_dives", "plyr_roll_left") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "move_crouch_rifle", "crouch_roll_l");
+            isRollingRight = IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "ev_dives", "plyr_roll_right") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "move_crouch_rifle", "crouch_roll_r");
             isRolling = isRollingLeft || isRollingRight;
-            GET_CHAR_HEIGHT_ABOVE_GROUND(Main.PlayerPed.GetHandle(), out float heightAboveGround);
+            GET_CHAR_HEIGHT_ABOVE_GROUND(Main.PlayerHandle, out float heightAboveGround);
 
             if (heightAboveGround > 5)
             {
@@ -44,7 +44,7 @@ namespace LibertyTweaks
                     hasRagdolled = true;
                 }
 
-                if (hasRagdolled && !IS_PED_RAGDOLL(Main.PlayerPed.GetHandle()))
+                if (hasRagdolled && !IS_PED_RAGDOLL(Main.PlayerHandle))
                 {
                     var time = heightAboveGround += 2000;
                     Main.PlayerPed.ActivateDrunkRagdoll((int)heightAboveGround);
@@ -52,7 +52,7 @@ namespace LibertyTweaks
             }
             else
             {
-                if (!IS_PED_RAGDOLL(Main.PlayerPed.GetHandle()))
+                if (!IS_PED_RAGDOLL(Main.PlayerHandle))
                 {
                     hasRagdolled = false;
                 }

@@ -30,7 +30,7 @@ namespace LibertyTweaks
                 return;
 
             // Checks if the player is trying to enter a locked car
-            if (IS_CHAR_TRYING_TO_ENTER_A_LOCKED_CAR(Main.PlayerPed.GetHandle()))
+            if (IS_CHAR_TRYING_TO_ENTER_A_LOCKED_CAR(Main.PlayerHandle))
             {
                 // Gets the car the player would enter
                 GET_VEHICLE_PLAYER_WOULD_ENTER(0, out int veh);

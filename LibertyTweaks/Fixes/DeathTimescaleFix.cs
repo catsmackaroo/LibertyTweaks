@@ -23,8 +23,9 @@ namespace LibertyTweaks
         {
             if (!enable)
                 return;
+            if (IS_NETWORK_SESSION()) return;
 
-            if (!IS_CHAR_DEAD(Main.PlayerPed.GetHandle()))
+            if (!IS_CHAR_DEAD(Main.PlayerHandle))
             {
                 if (shouldReset)
                 {

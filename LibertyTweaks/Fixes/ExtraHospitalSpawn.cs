@@ -23,7 +23,7 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            if (IS_CHAR_DEAD(Main.PlayerPed.GetHandle()))
+            if (IS_CHAR_DEAD(Main.PlayerHandle))
             {
                 if (!added)
                 {

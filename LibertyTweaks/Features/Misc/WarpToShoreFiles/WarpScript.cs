@@ -10,7 +10,7 @@ public class WarpScript
     public WarpScript()
     {
         warpLocations = new List<WarpLocation>();
-        LoadTeleportLocationsFromFile("IVSDKDotNet/scripts/LibertyTweaks/WarpToShoreFiles/WarpLocations.txt");
+        LoadTeleportLocationsFromFile("IVSDKDotNet/scripts/LibertyTweaks/WarpToShore/WarpLocations.txt");
     }
 
     private void LoadTeleportLocationsFromFile(string filePath)

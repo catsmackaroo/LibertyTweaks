@@ -23,10 +23,10 @@ namespace LibertyTweaks
         {
             if (!enable) return;
 
-            if (Main.PlayerPed == null || !IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (Main.PlayerPed == null || !IS_CHAR_IN_ANY_CAR(Main.PlayerHandle))
                 return;
 
-            GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int vehicle);
+            GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int vehicle);
             IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
             GET_CAR_SPEED(vehicle, out float speed);
             if (vehicleIV == null || speed <= 0f) return;

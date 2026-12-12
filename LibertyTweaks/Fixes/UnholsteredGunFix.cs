@@ -22,17 +22,6 @@ namespace LibertyTweaks
         private static readonly uint twoHandedStars = 2;
         private static readonly uint rpgStars = 4;
 
-        private static readonly float nightMultiplier = 1.5f;
-        private static readonly Dictionary<eWeather, float> weatherMultipliers = new Dictionary<eWeather, float>
-        {
-            { eWeather.WEATHER_EXTRA_SUNNY, 0.75f },
-            { eWeather.WEATHER_SUNNY, 0.9f },
-            { eWeather.WEATHER_DRIZZLE, 1.05f },
-            { eWeather.WEATHER_FOGGY, 1.15f },
-            { eWeather.WEATHER_RAINING, 1.2f },
-            { eWeather.WEATHER_LIGHTNING, 1.35f }
-        };
-
         private static readonly List<int> excludedWeapons = new List<int>
         {
             (int)eWeaponType.WEAPON_UNARMED,
@@ -43,10 +32,10 @@ namespace LibertyTweaks
             24,
             (int)eWeaponType.WEAPON_KNIFE
         };
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            UnholsteredGunFix.section = section;
+            UnholsteredGunFix.Section = section;
             enable = settings.GetBoolean(section, "Unholstered Wanted Fix", false);
 
             if (enable)
@@ -64,7 +53,7 @@ namespace LibertyTweaks
         }
         private static bool InitialChecks()
         {
-            if (IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (IS_CHAR_IN_ANY_CAR(Main.PlayerHandle))
                 return false;
 
             if (excludedWeapons.Contains(WeaponHelpers.GetCurrentWeaponType()))
@@ -109,7 +98,6 @@ namespace LibertyTweaks
         }
         private static void DetermineThresholds(int weapon, ref uint wantedLevel, ref double seenThreshold)
         {
-            // Weapon based adjustments
             switch (weapon)
             {
                 case int w when WeaponHelpers.IsHeavyGun(w):
@@ -128,15 +116,7 @@ namespace LibertyTweaks
                     break;
             }
 
-            // Weather based adjustments
-            GET_CURRENT_WEATHER(out int weather);
-            if (weatherMultipliers.TryGetValue((eWeather)weather, out float multiplier))
-                seenThreshold *= multiplier;
-
-            // Time based adjustments
-            GET_TIME_OF_DAY(out int hour, out _);
-            if (hour >= 20 || hour <= 7)
-                seenThreshold *= nightMultiplier;
+            seenThreshold *= PlayerHelper.GetEnvironmentalVisibilityMultiplier();
 
             seenThreshold = Math.Ceiling(seenThreshold);
         }
@@ -144,9 +124,9 @@ namespace LibertyTweaks
         {
             // Supposed to give player wanted level with APC.
             // Unfinished, don't even think it works yet, need to make a method to see if police see player's car
-            if (IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()) && Main.Episode == 2)
+            if (IS_CHAR_IN_ANY_CAR(Main.PlayerHandle) && Main.Episode == 2)
             {
-                GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int pVehicle);
+                GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int pVehicle);
                 IVVehicle pVeh = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
 
                 int apc = 2563;

@@ -29,13 +29,13 @@ namespace LibertyTweaks
             if (!enable) return;
 
             if (Main.PlayerPed == null
-                || !IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())
+                || !IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)
                 || IS_PAUSE_MENU_ACTIVE()
-                || IS_CHAR_IN_ANY_BOAT(Main.PlayerPed.GetHandle())
-                || IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+                || IS_CHAR_IN_ANY_BOAT(Main.PlayerHandle)
+                || IS_CHAR_IN_ANY_HELI(Main.PlayerHandle))
                 return;
 
-            GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int vehicle);
+            GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int vehicle);
             IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
             if (vehicleIV == null) return;
 
@@ -46,7 +46,7 @@ namespace LibertyTweaks
             if (force < forceThreshold) return;
 
             float shakeForce = shakeIntensity * (rpm / rpmThreshold);
-            bool isbike = IS_CHAR_ON_ANY_BIKE(Main.PlayerPed.GetHandle());
+            bool isbike = IS_CHAR_ON_ANY_BIKE(Main.PlayerHandle);
             if (isbike)
                 shakeForce /= 2;
 

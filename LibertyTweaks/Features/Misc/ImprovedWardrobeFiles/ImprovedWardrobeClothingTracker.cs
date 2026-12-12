@@ -14,60 +14,86 @@ namespace LibertyTweaks
         private static Dictionary<uint, HashSet<uint>> ownedUpperBody = new Dictionary<uint, HashSet<uint>>();
         private static Dictionary<uint, HashSet<uint>> ownedLowerBody = new Dictionary<uint, HashSet<uint>>();
         private static Dictionary<uint, HashSet<uint>> ownedFeet = new Dictionary<uint, HashSet<uint>>();
+        private static Dictionary<uint, HashSet<uint>> ownedMisc = new Dictionary<uint, HashSet<uint>>();
+        private static Dictionary<uint, HashSet<uint>> ownedMasks = new Dictionary<uint, HashSet<uint>>(); // Masks = Misc2
+        private static HashSet<uint> ownedHats = new HashSet<uint>();
+        private static HashSet<uint> ownedGlasses = new HashSet<uint>();
 
         private const string UpperBodyPrefix = "OwnedUpperBody";
         private const string LowerBodyPrefix = "OwnedLowerBody";
         private const string FeetPrefix = "OwnedFeet";
+        private const string MiscPrefix = "OwnedMisc";
+        private const string MasksPrefix = "OwnedMasks";
+        private const string HatsPrefix = "OwnedHats";
+        private const string GlassesPrefix = "OwnedGlasses";
 
         /// <summary>
         /// Periodically checks the player's current clothing and adds it to the owned lists.
         /// </summary>
         public static void Tick()
         {
-            if (!IS_PLAYER_CONTROL_ON(Main.PlayerIndex) || ImprovedWardrobeClothesVanStore.storeActive)
+            if ((!IS_PLAYER_CONTROL_ON(Main.PlayerIndex) && !NativeGame.IsScriptRunning("ambwardrobe")) || ImprovedWardrobeClothesVanStore.storeActive)
                 return;
 
-            lock (clothingLock)
-            {
-                uint currentTorso = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Torso);
-                uint currentTorsoTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Torso);
+            uint currentTorso = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerHandle, PedComponents.Torso);
+            uint currentTorsoTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerHandle, PedComponents.Torso);
 
-                uint currentLegs = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Legs);
-                uint currentLegsTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Legs);
+            uint currentLegs = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerHandle, PedComponents.Legs);
+            uint currentLegsTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerHandle, PedComponents.Legs);
 
-                uint currentFeet = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Feet);
-                uint currentFeetTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerPed.GetHandle(), PedComponents.Feet);
+            uint currentFeet = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerHandle, PedComponents.Feet);
+            uint currentFeetTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerHandle, PedComponents.Feet);
 
-                AddClothingWithTexture(PedComponents.Torso, currentTorso, currentTorsoTexture);
-                AddClothingWithTexture(PedComponents.Legs, currentLegs, currentLegsTexture);
-                AddClothingWithTexture(PedComponents.Feet, currentFeet, currentFeetTexture);
-            }
+            uint currentMisc = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerHandle, PedComponents.Misc);
+            uint currentMiscTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerHandle, PedComponents.Misc);
+
+            uint currentMasks = GET_CHAR_DRAWABLE_VARIATION(Main.PlayerHandle, PedComponents.Masks);
+            uint currentMasksTexture = GET_CHAR_TEXTURE_VARIATION(Main.PlayerHandle, PedComponents.Masks);
+
+            GET_CHAR_PROP_INDEX(Main.PlayerHandle, 0, out int hat);
+            if (hat >= 0)
+                AddOwnedHat((uint)hat);
+
+            GET_CHAR_PROP_INDEX(Main.PlayerHandle, 1, out int glasses);
+            if (glasses >= 0)
+                AddOwnedGlasses((uint)glasses);
+
+
+            AddClothingWithTexture(PedComponents.Torso, currentTorso, currentTorsoTexture);
+            AddClothingWithTexture(PedComponents.Legs, currentLegs, currentLegsTexture);
+            AddClothingWithTexture(PedComponents.Feet, currentFeet, currentFeetTexture);
+            AddClothingWithTexture(PedComponents.Misc, currentMisc, currentMiscTexture);
+            AddClothingWithTexture(PedComponents.Masks, currentMasks, currentMasksTexture);
         }
         public static bool PlayerOwnsClothing(uint componentType, uint drawableId, uint textureId)
         {
-            lock (clothingLock)
+            Dictionary<uint, HashSet<uint>> targetDictionary = null;
+
+            switch (componentType)
             {
-                Dictionary<uint, HashSet<uint>> targetDictionary = null;
-
-                switch (componentType)
-                {
-                    case PedComponents.Torso:
-                        targetDictionary = ownedUpperBody;
-                        break;
-                    case PedComponents.Legs:
-                        targetDictionary = ownedLowerBody;
-                        break;
-                    case PedComponents.Feet:
-                        targetDictionary = ownedFeet;
-                        break;
-                    default:
-                        return false;
-                }
-
-                return targetDictionary != null &&
-                       targetDictionary.ContainsKey(drawableId) &&
-                       targetDictionary[drawableId].Contains(textureId);
+                case PedComponents.Torso:
+                    targetDictionary = ownedUpperBody;
+                    break;
+                case PedComponents.Legs:
+                    targetDictionary = ownedLowerBody;
+                    break;
+                case PedComponents.Feet:
+                    targetDictionary = ownedFeet;
+                    break;
+                case PedComponents.Misc:
+                    targetDictionary = ownedMisc;
+                    break;
+                case PedComponents.Masks:
+                    targetDictionary = ownedMasks;
+                    break;
+                default:
+                    return false;
             }
+
+
+            return targetDictionary != null &&
+                   targetDictionary.ContainsKey(drawableId) &&
+                   targetDictionary[drawableId].Contains(textureId);
         }
 
         /// <summary>
@@ -75,36 +101,69 @@ namespace LibertyTweaks
         /// </summary>
         public static void AddClothingWithTexture(uint componentType, uint drawableId, uint textureId)
         {
-            lock (clothingLock)
+            Dictionary<uint, HashSet<uint>> targetDictionary = null;
+
+            switch (componentType)
             {
-                Dictionary<uint, HashSet<uint>> targetDictionary = null;
+                case PedComponents.Torso:
+                    targetDictionary = ownedUpperBody;
+                    break;
+                case PedComponents.Legs:
+                    targetDictionary = ownedLowerBody;
+                    break;
+                case PedComponents.Feet:
+                    targetDictionary = ownedFeet;
+                    break;
+                case PedComponents.Misc:
+                    targetDictionary = ownedMisc;
+                    break;
+                case PedComponents.Masks:
+                    targetDictionary = ownedMasks;
+                    break;
+                default:
+                    return;
+            }
 
-                switch (componentType)
+
+            if (targetDictionary != null)
+            {
+                if (!targetDictionary.ContainsKey(drawableId))
                 {
-                    case PedComponents.Torso:
-                        targetDictionary = ownedUpperBody;
-                        break;
-                    case PedComponents.Legs:
-                        targetDictionary = ownedLowerBody;
-                        break;
-                    case PedComponents.Feet:
-                        targetDictionary = ownedFeet;
-                        break;
-                    default:
-                        return;
+                    targetDictionary[drawableId] = new HashSet<uint>();
                 }
 
-                if (targetDictionary != null)
-                {
-                    if (!targetDictionary.ContainsKey(drawableId))
-                    {
-                        targetDictionary[drawableId] = new HashSet<uint>();
-                    }
-
-                    targetDictionary[drawableId].Add(textureId);
-                }
+                targetDictionary[drawableId].Add(textureId);
             }
         }
+        public static void AddOwnedHat(uint hatIndex)
+        {
+            ownedHats.Add(hatIndex);
+        }
+
+        public static void AddOwnedGlasses(uint glassesIndex)
+        {
+            ownedGlasses.Add(glassesIndex);
+        }
+        public static bool PlayerOwnsHat(uint hatIndex)
+        {
+            return ownedHats.Contains(hatIndex);
+        }
+
+        public static bool PlayerOwnsGlasses(uint glassesIndex)
+        {
+            return ownedGlasses.Contains(glassesIndex);
+        }
+
+        public static List<uint> GetOwnedHats()
+        {
+            return ownedHats.OrderBy(x => x).ToList();
+        }
+
+        public static List<uint> GetOwnedGlasses()
+        {
+            return ownedGlasses.OrderBy(x => x).ToList();
+        }
+
         public static void AddVanillaClothingToOwnedForTBoGT()
         {
             if (Main.Episode != (uint)Episode.TBoGT)
@@ -149,6 +208,10 @@ namespace LibertyTweaks
                 SaveClothingSet(ownedUpperBody, UpperBodyPrefix);
                 SaveClothingSet(ownedLowerBody, LowerBodyPrefix);
                 SaveClothingSet(ownedFeet, FeetPrefix);
+                SaveClothingSet(ownedMisc, MiscPrefix);
+                SaveClothingSet(ownedMasks, MasksPrefix);
+                SavePropSet(ownedHats, HatsPrefix);
+                SavePropSet(ownedGlasses, GlassesPrefix);
             }
         }
 
@@ -162,6 +225,10 @@ namespace LibertyTweaks
                 LoadClothingSet(UpperBodyPrefix, ownedUpperBody);
                 LoadClothingSet(LowerBodyPrefix, ownedLowerBody);
                 LoadClothingSet(FeetPrefix, ownedFeet);
+                LoadClothingSet(MiscPrefix, ownedMisc);
+                LoadClothingSet(MasksPrefix, ownedMasks);
+                LoadPropSet(HatsPrefix, ownedHats);
+                LoadPropSet(GlassesPrefix, ownedGlasses);
             }
         }
         private static void SaveClothingSet(Dictionary<uint, HashSet<uint>> clothingSet, string prefix)
@@ -216,5 +283,32 @@ namespace LibertyTweaks
                 Main.Log($"No data found for {prefix}");
             }
         }
+        private static void SavePropSet(HashSet<uint> propSet, string prefix)
+        {
+            string serialized = string.Join(",", propSet);
+            Main.GetTheSaveGame().SetValue(prefix, serialized);
+            Main.Log($"Saved {prefix}: {serialized}");
+            Main.GetTheSaveGame().Save();
+        }
+
+        private static void LoadPropSet(string prefix, HashSet<uint> propSet)
+        {
+            propSet.Clear();
+            string serialized = Main.GetTheSaveGame().GetValue(prefix);
+            if (!string.IsNullOrEmpty(serialized))
+            {
+                var items = serialized.Split(',')
+                    .Select(item => uint.TryParse(item, out var value) ? value : (uint?)null)
+                    .Where(value => value.HasValue)
+                    .Select(value => value.Value);
+                foreach (var i in items)
+                    propSet.Add(i);
+            }
+            else
+            {
+                Main.Log($"No data found for {prefix}");
+            }
+        }
+
     }
 }

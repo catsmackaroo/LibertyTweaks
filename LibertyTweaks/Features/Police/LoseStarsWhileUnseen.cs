@@ -32,7 +32,7 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            if (Main.gxtEntries == true && NativeGame.IsScriptRunning("wantedhelp"))
+            if (Main.GxtEntries == true && NativeGame.IsScriptRunning("wantedhelp"))
                 IVText.TheIVText.ReplaceTextOfTextLabel("WANTED3", "To gradually reduce your wanted level, stay out of sight. To completely lose it, escape the flashing zone.");
 
 
@@ -61,9 +61,11 @@ namespace LibertyTweaks
 
                         if (currentWantedLevel > 0)
                         {
-                            uint alteredWantedLevel = currentWantedLevel - 1;
-                            ALTER_WANTED_LEVEL(Main.PlayerIndex, alteredWantedLevel);
+                            GET_MAX_WANTED_LEVEL(out uint oldMaxWantedLevel);
+                            uint newMaxWantedLevel = currentWantedLevel - 1;
+                            SET_MAX_WANTED_LEVEL(newMaxWantedLevel);
                             APPLY_WANTED_LEVEL_CHANGE_NOW(Main.PlayerIndex);
+                            SET_MAX_WANTED_LEVEL(oldMaxWantedLevel);
                         }
 
                         lastUnseenTime = DateTime.UtcNow;

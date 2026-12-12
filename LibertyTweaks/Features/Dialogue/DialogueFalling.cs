@@ -27,9 +27,9 @@ namespace LibertyTweaks
 
             if (heightAboveGround > 6)
             {
-                if (IS_PED_RAGDOLL(Main.PlayerPed.GetHandle()))
+                if (IS_PED_RAGDOLL(Main.PlayerHandle))
                 {
-                    HIGH_FALL_SCREAM(Main.PlayerPed.GetHandle());
+                    HIGH_FALL_SCREAM(Main.PlayerHandle);
                 }
             }
         }

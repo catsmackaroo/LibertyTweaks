@@ -1,6 +1,7 @@
 ﻿using CCL.GTAIV;
 using IVSDKDotNet;
 using System;
+using System.Numerics;
 using System.Windows.Forms;
 using static IVSDKDotNet.Native.Natives;
 
@@ -52,7 +53,7 @@ namespace LibertyTweaks
         }
         public static void Process()
         {
-            if (!enable || IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (!enable || IS_CHAR_IN_ANY_CAR(Main.PlayerHandle))
                 return;
 
             if (IS_PLAYER_PLAYING(Main.PlayerIndex))
@@ -60,12 +61,12 @@ namespace LibertyTweaks
                 if (WeaponHelpers.GetCurrentWeaponType() != 0)
                 {
                     lastWeapon = WeaponHelpers.GetCurrentWeaponType(); 
-                    GIVE_DELAYED_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), 0, 1, true);
+                    GIVE_DELAYED_WEAPON_TO_CHAR(Main.PlayerHandle, 0, 1, true);
                 }
                 else if (WeaponHelpers.GetWeaponInventory(true).Contains((IVSDKDotNet.Enums.eWeaponType)lastWeapon))
                 {
-                    GIVE_DELAYED_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), lastWeapon, 1, true);
-                    ADD_AMMO_TO_CHAR(Main.PlayerPed.GetHandle(), lastWeapon, -1);
+                    GIVE_DELAYED_WEAPON_TO_CHAR(Main.PlayerHandle, lastWeapon, 1, true);
+                    ADD_AMMO_TO_CHAR(Main.PlayerHandle, lastWeapon, -1);
                 }
             }
         }

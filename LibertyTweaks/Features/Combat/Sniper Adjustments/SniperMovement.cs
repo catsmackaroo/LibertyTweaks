@@ -28,7 +28,7 @@ namespace LibertyTweaks
                 || currentWeapon == (int)IVSDKDotNet.Enums.eWeaponType.WEAPON_EPISODIC_15)
             {
 
-                if (IS_USING_CONTROLLER() && (NativeControls.IsGameKeyPressed(0, GameKey.MoveBackward) || NativeControls.IsGameKeyPressed(0, GameKey.MoveForward)))
+                if (IS_USING_CONTROLLER() && (NativeControls.IsGameKeyPressed(0, GameKey.MoveBackward) || NativeControls.IsGameKeyPressed(0, GameKey.MoveForward)) && WeaponHelpers.GetCurrentWeaponInfo().WeaponFlags.FirstPerson == true)
                 {
                     Reset();
                     return;

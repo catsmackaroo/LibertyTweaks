@@ -1,4 +1,5 @@
-﻿using IVSDKDotNet;
+﻿using CCL.GTAIV;
+using IVSDKDotNet;
 using System;
 using System.Collections.Generic;
 using static IVSDKDotNet.Native.Natives;
@@ -8,6 +9,9 @@ namespace LibertyTweaks
     internal class RandomPedCarColors
     {
         private static bool enable;
+        private static int _blackChance = 10;
+        private static int _sameChance = 5;
+        private static int _wackyChance = 1;
         private static HashSet<int> ignoredVehicles = new HashSet<int>();
 
         private static readonly HashSet<uint> gangs = new HashSet<uint>
@@ -78,7 +82,6 @@ namespace LibertyTweaks
             2104499156,
             26615298,
         };
-
         private static readonly HashSet<uint> taxis = new HashSet<uint>
         {
             3338918751,
@@ -86,9 +89,15 @@ namespace LibertyTweaks
             1884962369
         };
 
-        public static void Init(SettingsFile settings)
+
+        public static string section { get; private set; }
+        public static void Init(SettingsFile settings, string section)
         {
-            enable = settings.GetBoolean("Random Ped Car Colors", "Enable", true);
+            RandomPedCarColors.section = section;
+            enable = settings.GetBoolean(section, "Random Ped Car Colors", false);
+            _blackChance = settings.GetInteger(section, "Random Ped Car Colors - Blacked Out Chance", 10);
+            _sameChance = settings.GetInteger(section, "Random Ped Car Colors - Same Colors Chance", 5);
+            _wackyChance = settings.GetInteger(section, "Random Ped Car Colors - Wacky Chance", 1);
             ignoredVehicles = new HashSet<int>();
 
             if (enable)
@@ -100,21 +109,31 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
+            ignoredVehicles.RemoveWhere(handle =>
+            {
+                if (handle == 0)
+                    return true;
+
+                return !DOES_VEHICLE_EXIST(handle);
+            });
+
             try
             {
-                foreach (var kvp in PedHelper.VehHandles)
+                foreach (var kvp in PedAndVehicleHelper.VehHandles)
                 {
                     int vehHandle = kvp.Value;
 
+                    if (!DOES_VEHICLE_EXIST(vehHandle)) continue;
+
                     if (!ignoredVehicles.Contains(vehHandle))
                     {
+                        if (vehHandle == 0 || !DOES_VEHICLE_EXIST(vehHandle))
+                            continue;
+
                         GET_DRIVER_OF_CAR(vehHandle, out int driverHandle);
 
-                        if (driverHandle == 0)
-                        {
-                            ignoredVehicles.Add(vehHandle);
+                        if (driverHandle == 0 || !DOES_CHAR_EXIST(driverHandle))
                             continue;
-                        }
 
                         GET_CHAR_MODEL(driverHandle, out uint model);
                         if (!gangs.Contains(model) && !folk.Contains(model))
@@ -132,46 +151,55 @@ namespace LibertyTweaks
 
                         GET_CAR_COLOURS(vehHandle, out int color1, out int color2);
                         GET_EXTRA_CAR_COLOURS(vehHandle, out int extraColor1, out int extraColor2);
+                        IVVehicle vehicle = NativeWorld.GetVehicleInstanceFromHandle(vehHandle);
 
-                        int chance = Main.GenerateRandomNumber(0, 99);
-                        if (chance <= 20)
+                        int randomColor1 = Main.GenerateRandomNumber(
+                        Math.Max(0, color1 - 10),
+                        Math.Min(133, color1 + 10));
+
+                        int randomColor2 = Main.GenerateRandomNumber(
+                            Math.Max(0, color2 - 10),
+                            Math.Min(133, color2 + 10));
+                        
+                        int randomExtraColor1 = Main.GenerateRandomNumber(
+                        Math.Max(0, extraColor1 - 10),
+                        Math.Min(133, extraColor1 + 10));
+
+                        int randomExtraColor2 = Main.GenerateRandomNumber(
+                            Math.Max(0, extraColor2 - 10),
+                            Math.Min(133, extraColor2 + 10));
+
+                        if (Main.GenerateRandomNumber(0, 99) < _blackChance)
+                        {
+                            Main.Log($"Blacking out vehicle... {vehicle.Handling.Name}");
+                            randomColor1 = 0;
+                            randomColor2 = 0;
+
+                            randomExtraColor1 = 0;
+                            randomExtraColor2 = 0;
+                        }
+                        else if (Main.GenerateRandomNumber(0, 99) < _sameChance)
+                        {
+                            Main.Log($"Some {vehicle.Handling.Name} has the same colors all around.");
+                            randomColor1 = randomColor2;
+                        }
+                        else if (Main.GenerateRandomNumber(0, 99) < _wackyChance)
+                        {
+                            Main.Log($"A {vehicle.Handling.Name} is wacky.");
+                            randomColor1 = Main.GenerateRandomNumber(0, 133);
+                            randomColor2 = Main.GenerateRandomNumber(0, 133);
+
+                            randomExtraColor1 = Main.GenerateRandomNumber(0, 133);
+                            randomExtraColor2 = Main.GenerateRandomNumber(0, 133);
+                        }
+                        else
                         {
                             ignoredVehicles.Add(vehHandle);
                             continue;
                         }
 
-                        int selectionRng = Main.GenerateRandomNumber(0, 3);
-                        int randomColor1 = Main.GenerateRandomNumber(color1 - 10, color1 + 10);
-                        int randomColor2 = Main.GenerateRandomNumber(color2 - 10, color2 + 10);
-
-                        switch (selectionRng)
-                        {
-                            case 0:
-                                int blackedRng = Main.GenerateRandomNumber(0, 99);
-                                if (blackedRng <= 10)
-                                {
-                                    randomColor1 = 0;
-                                    randomColor2 = 0;
-                                }
-                                break;
-                            case 1:
-                                int sameColorRng = Main.GenerateRandomNumber(0, 99);
-                                if (sameColorRng <= 50)
-                                    randomColor1 = randomColor2;
-                                break;
-                            case 2:
-                                int wackedOutRng = Main.GenerateRandomNumber(0, 99);
-                                if (wackedOutRng <= 5)
-                                {
-                                    randomColor1 = Main.GenerateRandomNumber(0, 133);
-                                    randomColor2 = Main.GenerateRandomNumber(0, 133);
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-
-                        CHANGE_CAR_COLOUR(vehHandle, randomColor1, randomColor2);
+                            CHANGE_CAR_COLOUR(vehHandle, randomColor1, randomColor2);
+                        SET_EXTRA_CAR_COLOURS(vehHandle,randomExtraColor1,randomExtraColor2);
                         ignoredVehicles.Add(vehHandle);
                     }
                 }

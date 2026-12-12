@@ -21,16 +21,17 @@ namespace LibertyTweaks
 
         public static void Tick()
         {
-            if (!enable || IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (!enable || IS_CHAR_IN_ANY_CAR(Main.PlayerHandle) || IS_CHAR_DEAD(Main.PlayerHandle) || !IS_PLAYER_PLAYING(Main.PlayerIndex))
                 return;
 
             Vector3 playerGroundPos = NativeWorld.GetGroundPosition(Main.PlayerPed.Matrix.Pos);
 
-
-            foreach (var kvp in PedHelper.PedHandles)
+            foreach (var kvp in PedAndVehicleHelper.PedHandles)
             {
                 int pedHandle = kvp.Value;
 
+                if (pedHandle == Main.PlayerHandle)
+                    continue;
                 if (IS_CHAR_DEAD(pedHandle))
                 {
                     GET_CHAR_COORDINATES(pedHandle, out Vector3 pedCoords);

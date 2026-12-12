@@ -15,7 +15,7 @@ namespace LibertyTweaks
     {
 
         public static bool enable;
-        public static bool canDispose = true;
+        //public static bool canDispose = true;
         private static List<string> disableForWeapons;
         private static bool firstFrame = true;
 
@@ -36,8 +36,8 @@ namespace LibertyTweaks
         }
         public static void LoadFiles()
         {
-            IVCDStream.AddImage("IVSDKDotNet/scripts/LibertyTweaks/WeaponMagazineFiles/mags.img", 1, -1);
-            IVFileLoader.LoadLevel("IVSDKDotNet/scripts/LibertyTweaks/WeaponMagazineFiles/mags.dat", 0);
+            IVCDStream.AddImage("IVSDKDotNet/scripts/LibertyTweaks/WeaponMagazines/mags.img", 1, -1);
+            IVFileLoader.LoadLevel("IVSDKDotNet/scripts/LibertyTweaks/WeaponMagazines/mags.dat", 0);
         }
 
         public static void IngameStartup()
@@ -128,16 +128,16 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.22f, 0.28f)) // Throw away old mag
                 {
-                    RealisticReloading.canQuickReload = false;
+                    //RealisticReloading.canQuickReload = false;
 
-                    if (magObj1 != 0 && canDispose)
+                    if (magObj1 != 0 /*&& canDispose*/)
                         DETACH_OBJECT(magObj1, true);
-                    else if (magObj1 != 0 && !canDispose)
+                    else 
                         DELETE_OBJECT(ref magObj1);
                 }
                 else if (currentReloadAnimTime.InRange(0.3422542f, 0.5062909f)) // Create new mag
@@ -146,7 +146,7 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.5062909f, 1.0f)) // Delete new mag
@@ -197,7 +197,7 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_shshell"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.09f, 0.01f, 0f, 0f, 0f, 0f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.09f, 0.01f, 0f, 0f, 0f, 0f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.35f, 0.4f)) // Delete Shell Obj 1
@@ -214,7 +214,7 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_shshell"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.09f, 0.01f, 0f, 0f, 0f, 0f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.09f, 0.01f, 0f, 0f, 0f, 0f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.65f, 1.0f)) // Delete Shell Obj 2
@@ -260,28 +260,28 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj1 == 0 && isP90Reloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_p90_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj1 == 0 && isGoldUziReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_uzi_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.16f, 0.27f)) // Detach Old Mag Obj
                 {
-                    RealisticReloading.canQuickReload = false;
+                    //RealisticReloading.canQuickReload = false;
 
-                    if (magObj1 != 0 && canDispose)
+                    if (magObj1 != 0 /*&& canDispose*/)
                         DETACH_OBJECT(magObj1, true);
-                    if (magObj1 != 0 && !canDispose)
+                    else
                         DELETE_OBJECT(ref magObj1);
                 }
                 else if (currentReloadAnimTime.InRange(0.27f, 0.3f)) // Create New Mag Obj
@@ -290,19 +290,19 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj2 == 0 && isP90Reloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_p90_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj2 == 0 && isGoldUziReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_uzi_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.4f, 1.0f)) // Delete New Mag Obj
@@ -344,22 +344,20 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj1 == 0 && lmgReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_m249_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.21f, 0.3f)) // Detach Old Mag Obj
                 {
-                    RealisticReloading.canQuickReload = false;
-
-                    if (magObj1 != 0  && canDispose)
+                    if (magObj1 != 0  /*&& canDispose*/)
                         DETACH_OBJECT(magObj1, true);
-                    if (magObj1 != 0 && !canDispose)
+                    else
                         DELETE_OBJECT(ref magObj1);
                 }
                 else if (currentReloadAnimTime.InRange(0.3f, 0.5f)) // Create New Mag Obj
@@ -368,13 +366,13 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     if (magObj2 == 0 && lmgReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_m249_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.5f, 1.0f)) // Destroy New Mag Obj
@@ -419,22 +417,22 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                     else if (magObj1 == 0 && isDsrReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_dsr1_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.2f, 0.3f)) // Detach Old Mag Obj
                 {
-                    RealisticReloading.canQuickReload = false;
+                    //RealisticReloading.canQuickReload = false;
 
-                    if (magObj1 != 0 && canDispose)
+                    if (magObj1 != 0 /*&& canDispose*/)
                         DETACH_OBJECT(magObj1, true);
-                    else if (magObj1 != 0 && !canDispose)
+                    else 
                         DELETE_OBJECT(ref magObj1);
                 }
                 else if (currentReloadAnimTime.InRange(0.3f, 0.5f)) // Create New Mag Obj
@@ -443,14 +441,14 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
 
                     if (magObj2 == 0 && isDsrReloading)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("amb_dsr1_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj2, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj2);
-                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj2, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.5f, 1.0f)) // Destroy New Mag Obj
@@ -492,19 +490,19 @@ namespace LibertyTweaks
                     {
                         CREATE_OBJECT(GET_HASH_KEY("cj_rpg_rocket"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.13f, 0.02f, 0.1f, 1.5f, 0f, 0f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.13f, 0.02f, 0.1f, 1.5f, 0f, 0f, 0);
                     }
                     else if (magObj1 == 0 && isGLauncherReloading && ep == 1)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("w_e1_grenade"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, 0.062f, -0.015f, 1.5f, 0f, 0f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, 0.062f, -0.015f, 1.5f, 0f, 0f, 0);
                     }
                     else if (magObj1 == 0 && isGLauncherReloading && ep == 2)
                     {
                         CREATE_OBJECT(GET_HASH_KEY("w_e2_grenade"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                         MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
-                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, 0.062f, -0.015f, 1.5f, 0f, 0f, 0);
+                        ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, 0.062f, -0.015f, 1.5f, 0f, 0f, 0);
                     }
                 }
                 else if (currentReloadAnimTime.InRange(0.47f, 1.0f)) // Delete New Rocket Obj
@@ -529,7 +527,7 @@ namespace LibertyTweaks
                     CREATE_OBJECT(GET_HASH_KEY("amb_magazine"), Main.PlayerPed.Matrix.Pos + new Vector3(0f, 0f, 20f), out magObj1, true);
                     MARK_OBJECT_AS_NO_LONGER_NEEDED(magObj1);
                     //DELETE_OBJECT(ref magObj1);
-                    ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerPed.GetHandle(), (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
+                    ATTACH_OBJECT_TO_PED(magObj1, Main.PlayerHandle, (uint)eBone.BONE_LEFT_HAND, 0.11f, -0.04f, 0.06f, -6.6f, 8.7f, 5.6f, 0);
                     DETACH_OBJECT(magObj1, true);
                 });
             }
@@ -543,7 +541,9 @@ namespace LibertyTweaks
 
             // If amb_magazine is not in cdimage then return so game will not crash when we try to use this model
             if (!IS_MODEL_IN_CDIMAGE(GET_HASH_KEY("amb_magazine")))
+            {
                 return;
+            }
 
             // Gets episode
             uint ep = GET_CURRENT_EPISODE();
@@ -553,7 +553,9 @@ namespace LibertyTweaks
                     || !IS_MODEL_IN_CDIMAGE(GET_HASH_KEY("amb_uzi_magazine"))
                     || !IS_MODEL_IN_CDIMAGE(GET_HASH_KEY("amb_p90_magazine"))
                     || !IS_MODEL_IN_CDIMAGE(GET_HASH_KEY("amb_m249_magazine")))
+                {
                     return;
+                }
 
             // This firstframe check is simply to avoid a strange collision bug for the EFLC magazines
             // In-short, EFLC mags would not have collision until amb_magazine was loaded, and so I load it for the first frame
@@ -565,7 +567,7 @@ namespace LibertyTweaks
             }
 
             // Gets the current weapon of the player
-            GET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), out int currentWeapon);
+            GET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, out int currentWeapon);
 
             // Check if the reloading can't be done
             if (currentWeapon == (int)eWeaponType.WEAPON_UNARMED || Main.PlayerPed.Dead)
@@ -580,7 +582,7 @@ namespace LibertyTweaks
                 CheckMagazineObjects();
 
             // Gets if the player ped is ducking
-            bool isPlayerDucking = IS_CHAR_DUCKING(Main.PlayerPed.GetHandle());
+            bool isPlayerDucking = IS_CHAR_DUCKING(Main.PlayerHandle);
 
             // Gets the PedAnimationController of the player ped used to play animations, get the time of the currently playing animation etc.
             PedAnimationController animController = Main.PlayerPed.GetAnimationController();

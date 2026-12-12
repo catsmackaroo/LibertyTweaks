@@ -24,7 +24,7 @@ namespace LibertyTweaks
 
             bool pCombat;
 
-            pCombat = Natives.IS_CHAR_SHOOTING(Main.PlayerPed.GetHandle());
+            pCombat = Natives.IS_CHAR_SHOOTING(Main.PlayerHandle);
             if (pCombat == true)
             {
                 switch (Main.GenerateRandomNumber(0, 350))

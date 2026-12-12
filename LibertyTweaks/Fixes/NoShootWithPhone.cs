@@ -24,7 +24,7 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            int playerPedHandle = Main.PlayerPed.GetHandle();
+            int playerPedHandle = Main.PlayerHandle;
 
             if (!IS_CHAR_IN_ANY_CAR(playerPedHandle))
                 return;

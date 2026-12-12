@@ -2,7 +2,10 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
+using System.Drawing;
 using static IVSDKDotNet.Native.Natives;
+using DocumentFormat.OpenXml.Drawing;
+using CCL.GTAIV;
 
 namespace LibertyTweaks
 {
@@ -40,6 +43,14 @@ namespace LibertyTweaks
                     onFadeComplete?.Invoke();
                 });
             }
+        }
+        public static void DrawArrow(Vector3 position, float radius, Color color, int alpha)
+        {
+            DRAW_COLOURED_CYLINDER(
+                position.X, position.Y, position.Z,
+                radius, radius,
+                color.R, color.G, color.B, alpha
+            );
         }
         public static float Clamp(float value, float min, float max)
         {

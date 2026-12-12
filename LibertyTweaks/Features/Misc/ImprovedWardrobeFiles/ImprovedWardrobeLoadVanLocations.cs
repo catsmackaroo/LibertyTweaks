@@ -14,7 +14,7 @@ public class ImprovedWardrobeLoadVanLocations
     public ImprovedWardrobeLoadVanLocations()
     {
         vanLocations = new List<VanLocation>();
-        LoadTeleportLocationsFromFile("IVSDKDotNet/scripts/LibertyTweaks/ImprovedWardrobeFiles/ClothesVanLocations.txt");
+        LoadTeleportLocationsFromFile("IVSDKDotNet/scripts/LibertyTweaks/ImprovedWardrobe/ClothesVanLocations.txt");
     }
 
     private void LoadTeleportLocationsFromFile(string filePath)

@@ -20,15 +20,16 @@ namespace LibertyTweaks
         private const float MaxShakeIntensity = 0.5f;
         private const float DistanceFactorSpeed = 5f;
         private const float DistanceFactorRpm = 5f;
-        private const float LerpFactor = 0.005f;
+        private static float LerpFactor = 0.005f;
         private const float HelicopterLerpFactor = 0.0005f;
         public static string section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
             CameraShake.section = section;
-
-            enable = settings.GetBoolean(section, "Camera - Speed Shake", false);
-            shakeMultiplier = settings.GetFloat(section, "Camera - Speed Shake Multiplier", 1.0f);
+            var name = "Vehicle Speed Shake";
+            enable = settings.GetBoolean(section, name, false);
+            shakeMultiplier = settings.GetFloat(section, $"{name} - Multiplier", 1.0f);
+            LerpFactor = settings.GetFloat(section, $"{name} - Transition Speed", LerpFactor);
 
             if (enable)
                 Main.Log("script initialized...");
@@ -41,9 +42,9 @@ namespace LibertyTweaks
             NativeCamera cam = NativeCamera.GetGameCam();
             if (Main.PlayerPed == null || cam == null) return;
 
-            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle())) return;
+            if (!IS_CHAR_IN_ANY_CAR(Main.PlayerHandle)) return;
 
-            GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int vehicle);
+            GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int vehicle);
             IVVehicle vehicleIV = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
 
             HandleCarCamShake(vehicle, vehicleIV, cam);
@@ -58,7 +59,7 @@ namespace LibertyTweaks
             GET_CAR_COORDINATES(vehicle, out Vector3 carPos);
             float distance = Vector3.Distance(carPos, cam.Position);
 
-            if (IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+            if (IS_CHAR_IN_ANY_HELI(Main.PlayerHandle))
             {
                 distance *= 0.2f;
             }
@@ -72,7 +73,7 @@ namespace LibertyTweaks
             combinedIntensity *= shakeMultiplier;
 
             float lerpFactor = LerpFactor;
-            if (IS_CHAR_IN_ANY_HELI(Main.PlayerPed.GetHandle()))
+            if (IS_CHAR_IN_ANY_HELI(Main.PlayerHandle))
             {
                 combinedIntensity *= 10;
                 lerpFactor = HelicopterLerpFactor;
@@ -106,7 +107,7 @@ namespace LibertyTweaks
                 (float)(random.NextDouble() * 2 - 1) * intensity
             );
 
-            lastShakeOffset = Vector3.Lerp(lastShakeOffset, targetShakeOffset, lerpFactor);
+            lastShakeOffset = CommonHelpers.SmoothStepVector3(lastShakeOffset, targetShakeOffset, lerpFactor);
             cam.Position += lastShakeOffset;
         }
     }

@@ -36,12 +36,12 @@ namespace LibertyTweaks
             if (DateTime.Now.Subtract(currentDateTime).TotalMilliseconds > 250.0)
             {
                 CheckDateTime = false;
-                if (IS_CHAR_DEAD(Main.PlayerPed.GetHandle()) && !changeTime)
+                if (IS_CHAR_DEAD(Main.PlayerHandle) && !changeTime)
                 {
                     changeTime = true;
                     day = GET_CURRENT_DAY_OF_WEEK();
                 }
-                if (changeTime && !IS_CHAR_DEAD(Main.PlayerPed.GetHandle()) && IS_SCREEN_FADING_IN())
+                if (changeTime && !IS_CHAR_DEAD(Main.PlayerHandle) && IS_SCREEN_FADING_IN())
                 {
                     GET_TIME_OF_DAY(out hour, out int minute);
                     newDay = GET_CURRENT_DAY_OF_WEEK();

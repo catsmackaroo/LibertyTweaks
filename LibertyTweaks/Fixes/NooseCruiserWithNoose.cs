@@ -30,7 +30,7 @@ namespace LibertyTweaks
 
 
 
-            foreach (var kvp in PedHelper.VehHandles)
+            foreach (var kvp in PedAndVehicleHelper.VehHandles)
             {
                 int carhandle = kvp.Value;
 

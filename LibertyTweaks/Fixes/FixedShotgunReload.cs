@@ -46,8 +46,8 @@ namespace LibertyTweaks
             if (!InitialChecks())
                 return;
 
-            GET_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var ammoInClip);
-            GET_MAX_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var maxAmmoInClip);
+            GET_AMMO_IN_CLIP(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var ammoInClip);
+            GET_MAX_AMMO_IN_CLIP(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var maxAmmoInClip);
             var isAnyShotgunReloading = WeaponHelpers.IsShotgunReloading()
                 || WeaponHelpers.IsBarettaReloading()
                 || WeaponHelpers.IsAA12Reloading()
@@ -85,13 +85,13 @@ namespace LibertyTweaks
                 {
                     if (!ammoAdded)
                     {
-                        GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
+                        GET_AMMO_IN_CHAR_WEAPON(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
 
                         if (!PlayerHasEnoughAmmo(ref ammoInClip, ref maxAmmoInClip, ref ammoInWeapon))
                             return;
 
-                        SET_CHAR_AMMO(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), ammoInWeapon - 1);
-                        SET_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), ammoInClip + 1);
+                        SET_CHAR_AMMO(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), ammoInWeapon - 1);
+                        SET_AMMO_IN_CLIP(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), ammoInClip + 1);
                         ammoAdded = true;
                         ammo2Added = false;
                     }
@@ -102,13 +102,13 @@ namespace LibertyTweaks
                 {
                     if (ammoInClip >= maxAmmoInClip - 1)
                     {
-                        GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
+                        GET_AMMO_IN_CHAR_WEAPON(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
 
                         if (!PlayerHasEnoughAmmo(ref ammoInClip, ref maxAmmoInClip, ref ammoInWeapon))
                             return;
 
-                        SET_CHAR_AMMO(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), ammoInWeapon - 1);
-                        SET_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), ammoInClip + 1);
+                        SET_CHAR_AMMO(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), ammoInWeapon - 1);
+                        SET_AMMO_IN_CLIP(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), ammoInClip + 1);
                         IVGame.ShowSubtitleMessage("Added ammo2");
                         ammo2Added = true;
                     }
@@ -129,13 +129,13 @@ namespace LibertyTweaks
             {
                 if (ammoInClip <= maxAmmoInClip - 2)
                 {
-                    GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
+                    GET_AMMO_IN_CHAR_WEAPON(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
                     if (!PlayerHasEnoughAmmo(ref ammoInClip, ref maxAmmoInClip, ref ammoInWeapon))
                         return;
 
                     var animController = Main.PlayerPed.GetAnimationController();
                     var anim = WeaponHelpers.GetCurrentPlayerWeaponAnim();
-                    SET_CHAR_ANIM_SPEED(Main.PlayerPed.GetHandle(), anim.animGroup, anim.animName, -1.0f);
+                    SET_CHAR_ANIM_SPEED(Main.PlayerHandle, anim.animGroup, anim.animName, -1.0f);
                     isRestarting = true;
                 }
             }
@@ -148,7 +148,7 @@ namespace LibertyTweaks
             {
                 var animController = Main.PlayerPed.GetAnimationController();
                 var anim = WeaponHelpers.GetCurrentPlayerWeaponAnim();
-                SET_CHAR_ANIM_SPEED(Main.PlayerPed.GetHandle(), anim.animGroup, anim.animName, 1.0f);
+                SET_CHAR_ANIM_SPEED(Main.PlayerHandle, anim.animGroup, anim.animName, 1.0f);
                 ammoAdded = false;
                 isRestarting = false;
             }
@@ -160,7 +160,7 @@ namespace LibertyTweaks
             if (!was1ShellReload)
                 return;
 
-            GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
+            GET_AMMO_IN_CHAR_WEAPON(Main.PlayerHandle, WeaponHelpers.GetCurrentWeaponType(), out var ammoInWeapon);
             if (!PlayerHasEnoughAmmo(ref ammoInClip, ref maxAmmoInClip, ref ammoInWeapon))
                 return;
 
@@ -168,7 +168,7 @@ namespace LibertyTweaks
             {
                 var animController = Main.PlayerPed.GetAnimationController();
                 var anim = WeaponHelpers.GetCurrentPlayerWeaponAnim();
-                SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerPed.GetHandle(), anim.animGroup, anim.animName, secondShellGrabStartTime);
+                SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerHandle, anim.animGroup, anim.animName, secondShellGrabStartTime);
                 was1ShellReload = false;
             }
             else
@@ -188,7 +188,7 @@ namespace LibertyTweaks
                 {
                     var animController = Main.PlayerPed.GetAnimationController();
                     var anim = WeaponHelpers.GetCurrentPlayerWeaponAnim();
-                    SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerPed.GetHandle(), anim.animGroup, anim.animName, secondShellGrabStartTime);
+                    SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerHandle, anim.animGroup, anim.animName, secondShellGrabStartTime);
                     quickEndedReload = true;
                 }
             }

@@ -32,7 +32,7 @@ namespace LibertyTweaks
             // Gets the current vehicle of the player
             IVVehicle playerVehicle = IVVehicle.FromUIntPtr(Main.PlayerPed.GetVehicle());
 
-            if (!IS_CHAR_DEAD(Main.PlayerPed.GetHandle()))
+            if (!IS_CHAR_DEAD(Main.PlayerHandle))
             {
                 if (playerVehicle != null)
                 {
@@ -45,16 +45,18 @@ namespace LibertyTweaks
                         // Enable handbrake system, disabling brake lights if desired
                         if (NativeControls.IsGameKeyPressed(0, GameKey.Jump))
                         {
-                            if (DateTime.Now - lastSoundTime > soundCooldown)
+                            if (IS_PLAYER_PLAYING(Main.PlayerIndex) && IS_PLAYER_CONTROL_ON(Main.PlayerIndex))
                             {
-                                if (handbrake == true)
-                                    return;
+                                if (DateTime.Now - lastSoundTime > soundCooldown)
+                                {
+                                    if (handbrake == true)
+                                        return;
 
-                                PLAY_SOUND_FRONTEND(-1, "VEHICLES_EXTRAS_STANDARD_HANDBRAKE");
-                                handbrake = true;
+                                    PLAY_SOUND_FRONTEND(-1, "VEHICLES_EXTRAS_STANDARD_HANDBRAKE");
+                                    handbrake = true;
+                                }
+                                return;
                             }
-
-                            return;
                         }
 
 
@@ -63,14 +65,14 @@ namespace LibertyTweaks
                         if (NativeControls.IsGameKeyPressed(0, GameKey.MoveForward) || (NativeControls.IsGameKeyPressed(0, GameKey.MoveBackward))
                             || (NativeControls.IsUsingController() && NativeControls.IsGameKeyPressed(0, GameKey.Attack)))
                         {
-                            if (IS_PLAYER_PLAYING(Main.PlayerIndex))
+                            if (IS_PLAYER_PLAYING(Main.PlayerIndex) && IS_PLAYER_CONTROL_ON(Main.PlayerIndex))
                             {
                                 playerVehicle.BrakePedal = 0f;
                                 handbrake = false;
                             }
                         }
                         else if (handbrake == false) // Activate brake lights
-                            playerVehicle.BrakePedal = 0.15f;
+                            playerVehicle.BrakePedal = 1f;
 
                     }
                 }

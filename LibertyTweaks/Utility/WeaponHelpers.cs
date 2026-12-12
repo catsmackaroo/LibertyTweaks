@@ -20,6 +20,7 @@ namespace LibertyTweaks
         Heavy = 12,
         Thrown = 13
     }
+
     public enum VanillaGuns
     {
         WEAPON_GRENADE,
@@ -62,12 +63,78 @@ namespace LibertyTweaks
         WEAPON_EPISODIC_23,
         WEAPON_EPISODIC_24,
     }
+
     public class WeaponHelpers
     {
-        private static List<string> addonAnimGroups = new List<string>();
+        public static readonly Dictionary<eWeaponType, string> WeaponDisplayNames = new Dictionary<eWeaponType, string>
+        {
+            { (eWeaponType)0, "Unarmed" },
+            { (eWeaponType)1, "Baseball Bat" },
+            { (eWeaponType)2, "Pool Cue" },
+            { (eWeaponType)3, "Knife" },
+            { (eWeaponType)4, "Grenade" },
+            { (eWeaponType)5, "Molotov" },
+            { (eWeaponType)6, "Rocket" },
+            { (eWeaponType)7, "Pistol" },
+            { (eWeaponType)8, "Unused 0" },
+            { (eWeaponType)9, "Deagle" },
+            { (eWeaponType)10, "Shotgun" },
+            { (eWeaponType)11, "Baretta" },
+            { (eWeaponType)12, "Micro Uzi" },
+            { (eWeaponType)13, "MP5" },
+            { (eWeaponType)14, "AK-47" },
+            { (eWeaponType)15, "M4" },
+            { (eWeaponType)16, "Sniper Rifle" },
+            { (eWeaponType)17, "M40A1" },
+            { (eWeaponType)18, "Rocket Launcher" },
+            { (eWeaponType)19, "Flamethrower" },
+            { (eWeaponType)20, "Minigun" },
+            { (eWeaponType)21, "Grenade Launcher" },
+            { (eWeaponType)22, "Assault Shotgun" },
+            { (eWeaponType)23, "Unused 3" },
+            { (eWeaponType)24, "Broken Pool Cue" },
+            { (eWeaponType)25, "Grenade Launcher Grenade" },
+            { (eWeaponType)26, "Sawn-Off Shotgun" },
+            { (eWeaponType)27, "Automatic Pistol" },
+            { (eWeaponType)28, "Pipe Bomb" },
+            { (eWeaponType)29, "Pistol .44" },
+            { (eWeaponType)30, "AA12 Explosive Shells" },
+            { (eWeaponType)31, "AA12" },
+            { (eWeaponType)32, "P90" },
+            { (eWeaponType)33, "Golden Uzi" },
+            { (eWeaponType)34, "M249" },
+            { (eWeaponType)35, "Advanced Sniper" },
+            { (eWeaponType)36, "Sticky Bomb" }
+        };
+
+        private static readonly List<string> addonAnimGroups = new List<string>();
+
+        private static readonly string[] VanillaReloadAnimGroups = new string[]
+        {
+            "gun@handgun",
+            "gun@deagle",
+            "gun@cz75",
+            "gun@44A",
+            "gun@baretta",
+            "gun@shotgun",
+            "gun@aa12",
+            "gun@test_gun",
+            "gun@sawnoff",
+            "gun@uzi",
+            "gun@mp5k",
+            "gun@p90",
+            "gun@gold_uzi",
+            "gun@ak47",
+            "gun@m249",
+            "gun@rifle",
+            "gun@dsr1",
+            "gun@rocket",
+            "gun@grnde_launch"
+        };
+
         public static void InitAddonAnims(SettingsFile settings)
         {
-            string[] animGroups = settings.GetValue("Addon Animations", "Addon Anim Groups", "").Split(',');
+            string[] animGroups = settings.GetValue("LIBERTY TWEAKS", "Addon Anim Groups", "").Split(',');
 
             addonAnimGroups.Clear();
             addonAnimGroups.AddRange(animGroups);
@@ -80,13 +147,24 @@ namespace LibertyTweaks
                 }
             }
         }
+
+        private static bool IsPlayingReloadAnim(string animGroup)
+        {
+            var animController = Main.PlayerPed.GetAnimationController();
+            if (IS_CHAR_DUCKING(Main.PlayerHandle))
+            {
+                return animController.IsPlaying(animGroup, "reload_crouch");
+            }
+
+            return animController.IsPlaying(animGroup, "reload") ||
+                   animController.IsPlaying(animGroup, "p_load");
+        }
+
         public static bool IsAddonWeaponReloading()
         {
-            bool isPlayerDucking = IS_CHAR_DUCKING(Main.PlayerPed.GetHandle());
-
             foreach (var group in addonAnimGroups)
             {
-                if (Main.PlayerPed.GetAnimationController().IsPlaying(group, isPlayerDucking ? "reload_crouch" : "reload"))
+                if (!string.IsNullOrWhiteSpace(group) && IsPlayingReloadAnim(group))
                 {
                     return true;
                 }
@@ -94,78 +172,73 @@ namespace LibertyTweaks
 
             return false;
         }
-        public static bool IsHandgunReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@handgun", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsDeagleReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@deagle", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsCzReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@cz75", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool Is44Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@44A", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsBarettaReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@baretta", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsShotgunReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@shotgun", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsAA12Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@aa12", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsStreetReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@test_gun", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsSawnReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@sawnoff", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsUziReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@uzi", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsMp5Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@mp5k", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsP90Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@p90", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsGoldUziReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@gold_uzi", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsAk47Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@ak47", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsLmgReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@m249", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsRifleReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@rifle", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsRifle2Reloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@rifle", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsDsrReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@dsr1", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "p_load");
-        public static bool IsRPGReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@rocket", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
-        public static bool IsGLauncherReloading() => Main.PlayerPed.GetAnimationController().IsPlaying("gun@grnde_launch", IS_CHAR_DUCKING(Main.PlayerPed.GetHandle()) ? "reload_crouch" : "reload");
+
+        public static bool IsHandgunReloading() => IsPlayingReloadAnim("gun@handgun");
+        public static bool IsDeagleReloading() => IsPlayingReloadAnim("gun@deagle");
+        public static bool IsCzReloading() => IsPlayingReloadAnim("gun@cz75");
+        public static bool Is44Reloading() => IsPlayingReloadAnim("gun@44A");
+        public static bool IsBarettaReloading() => IsPlayingReloadAnim("gun@baretta");
+        public static bool IsShotgunReloading() => IsPlayingReloadAnim("gun@shotgun");
+        public static bool IsAA12Reloading() => IsPlayingReloadAnim("gun@aa12");
+        public static bool IsStreetReloading() => IsPlayingReloadAnim("gun@test_gun");
+        public static bool IsSawnReloading() => IsPlayingReloadAnim("gun@sawnoff");
+        public static bool IsUziReloading() => IsPlayingReloadAnim("gun@uzi");
+        public static bool IsMp5Reloading() => IsPlayingReloadAnim("gun@mp5k");
+        public static bool IsP90Reloading() => IsPlayingReloadAnim("gun@p90");
+        public static bool IsGoldUziReloading() => IsPlayingReloadAnim("gun@gold_uzi");
+        public static bool IsAk47Reloading() => IsPlayingReloadAnim("gun@ak47");
+        public static bool IsLmgReloading() => IsPlayingReloadAnim("gun@m249");
+        public static bool IsRifleReloading() => IsPlayingReloadAnim("gun@rifle");
+        public static bool IsDsrReloading() => IsPlayingReloadAnim("gun@dsr1");
+        public static bool IsRPGReloading() => IsPlayingReloadAnim("gun@rocket");
+        public static bool IsGLauncherReloading() => IsPlayingReloadAnim("gun@grnde_launch");
+
         public static bool IsReloading()
         {
-            return IsHandgunReloading() || IsDeagleReloading() || IsCzReloading() || Is44Reloading() ||
-                   IsBarettaReloading() || IsShotgunReloading() || IsAA12Reloading() || IsStreetReloading() ||
-                   IsSawnReloading() || IsUziReloading() || IsMp5Reloading() || IsP90Reloading() ||
-                   IsGoldUziReloading() || IsAk47Reloading() || IsLmgReloading() || IsRifleReloading() ||
-                   IsRifle2Reloading() || IsDsrReloading() || IsRPGReloading() || IsGLauncherReloading() || IsAddonWeaponReloading();
+            return GetReloadingAnimGroup() != null || IsAddonWeaponReloading();
         }
+
         public static string GetReloadingAnimGroup()
         {
-            if (IsHandgunReloading()) return "gun@handgun";
-            if (IsDeagleReloading()) return "gun@deagle";
-            if (IsCzReloading()) return "gun@cz75";
-            if (Is44Reloading()) return "gun@44A";
-            if (IsBarettaReloading()) return "gun@baretta";
-            if (IsShotgunReloading()) return "gun@shotgun";
-            if (IsAA12Reloading()) return "gun@aa12";
-            if (IsStreetReloading()) return "gun@test_gun";
-            if (IsSawnReloading()) return "gun@sawnoff";
-            if (IsUziReloading()) return "gun@uzi";
-            if (IsMp5Reloading()) return "gun@mp5k";
-            if (IsP90Reloading()) return "gun@p90";
-            if (IsGoldUziReloading()) return "gun@gold_uzi";
-            if (IsAk47Reloading()) return "gun@ak47";
-            if (IsLmgReloading()) return "gun@m249";
-            if (IsRifleReloading()) return "gun@rifle";
-            if (IsRifle2Reloading()) return "gun@rifle";
-            if (IsDsrReloading()) return "gun@dsr1";
-            if (IsRPGReloading()) return "gun@rocket";
-            if (IsGLauncherReloading()) return "gun@grnde_launch";
+            for (int i = 0; i < VanillaReloadAnimGroups.Length; i++)
+            {
+                if (IsPlayingReloadAnim(VanillaReloadAnimGroups[i]))
+                    return VanillaReloadAnimGroups[i];
+            }
             return null;
         }
+
         public static float GetShotgunReloadAnimTime()
         {
             var animController = Main.PlayerPed.GetAnimationController();
-            bool isPlayerDucking = IS_CHAR_DUCKING(Main.PlayerPed.GetHandle());
+            bool isPlayerDucking = IS_CHAR_DUCKING(Main.PlayerHandle);
 
-            if (IsBarettaReloading())
-                return animController.GetCurrentAnimationTime("gun@baretta", isPlayerDucking ? "reload_crouch" : "reload");
-            else if (IsShotgunReloading())
-                return animController.GetCurrentAnimationTime("gun@shotgun", isPlayerDucking ? "reload_crouch" : "reload");
-            else if (IsAA12Reloading())
-                return animController.GetCurrentAnimationTime("gun@aa12", isPlayerDucking ? "reload_crouch" : "reload");
-            else if (IsStreetReloading())
-                return animController.GetCurrentAnimationTime("gun@test_gun", isPlayerDucking ? "reload_crouch" : "reload");
-            else if (IsSawnReloading())
-                return animController.GetCurrentAnimationTime("gun@sawnoff", isPlayerDucking ? "reload_crouch" : "reload");
+            string[] shotgunGroups = new string[] { "gun@baretta", "gun@shotgun", "gun@aa12", "gun@test_gun", "gun@sawnoff" };
+
+            foreach (var group in shotgunGroups)
+            {
+                if (IsPlayingReloadAnim(group))
+                {
+                    if (isPlayerDucking)
+                        return animController.GetCurrentAnimationTime(group, "reload_crouch");
+
+                    if (animController.IsPlaying(group, "p_load"))
+                        return animController.GetCurrentAnimationTime(group, "p_load");
+
+                    return animController.GetCurrentAnimationTime(group, "reload");
+                }
+            }
 
             return 0.0f;
         }
+
+        public static bool FiringWeapon() => (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebylow", "ds_aim_loop") || FiringWeaponBike() || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebylow", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebystd", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebystd", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebystd", "bl_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebylow_conv", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebytruck", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebytruck", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebytruck", "bl_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyvan", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyvan", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyvan", "bl_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebytruck", "br_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyairtug", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyairtug", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebystd", "br_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyvan", "br_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_spee", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_spee", "ps_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnd", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnd", "ps_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnd", "bl_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnd", "br_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_big", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "ps_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "bl_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "br_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_spees", "ps_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnds", "bl_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyboat_stnds", "br_aim_loop_1h") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "bl_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebyheli", "br_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@driveby_teststd", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@driveby_teststd", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@driveby_teststd", "bl_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@driveby_teststd", "br_aim_loop"));
+        public static bool FiringWeaponBike() => (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_chop", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_chop", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_dirt", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_dirt", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_free", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_free", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_scot", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_scot", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_spt", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybike_spt", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_chop_s", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_chop_s", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_dirt_s", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_dirt_s", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_free_s", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_free_s", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_scot_s", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_scot_s", "ps_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_spt_s", "ds_aim_loop") || IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, "veh@drivebybk_spt_s", "ps_aim_loop"));
+
         public static bool IsPlayerAiming()
         {
+            if (IS_USING_CONTROLLER() && !PlayerHelper.IsAimKeyPressedOnController()) return false;
+
             string[] predefinedAnimations = new string[]
             {
                 "gun@handgun|fire", "gun@handgun|fire_crouch",
@@ -189,7 +262,6 @@ namespace LibertyTweaks
                 "gun@rocket|fire", "gun@rocket|fire_crouch"
             };
 
-            // Combine predefined animations with addon animations
             List<string> combinedAnimations = new List<string>(predefinedAnimations);
             foreach (var group in addonAnimGroups)
             {
@@ -200,7 +272,7 @@ namespace LibertyTweaks
             foreach (var anim in combinedAnimations)
             {
                 var parts = anim.Split('|');
-                if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), parts[0], parts[1]))
+                if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, parts[0], parts[1]))
                 {
                     return true;
                 }
@@ -209,8 +281,6 @@ namespace LibertyTweaks
             return false;
         }
 
-        // If using this method, call "CLEAR_CAR_LAST_WEAPON_DAMAGE()" after to reset. 
-        // Can't get it to work in one method for some reason
         public static bool HasCarBeenDamagedByAnyWeapon(IVVehicle vehicleIV)
         {
             foreach (eWeaponType weapon in Enum.GetValues(typeof(VanillaGuns)))
@@ -222,19 +292,23 @@ namespace LibertyTweaks
             }
             return false;
         }
+
         public static int GetCurrentWeaponType()
         {
-            GET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), out int pWeapon);
+            GET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, out int pWeapon);
             return pWeapon;
         }
+
         public static IVWeaponInfo GetCurrentWeaponInfo()
         {
             return IVWeaponInfo.GetWeaponInfo((uint)GetCurrentWeaponType());
         }
+
         public static WeaponGroup GetCurrentWeaponGroup()
         {
             return (WeaponGroup)GetCurrentWeaponInfo().Group;
         }
+
         public static bool IsTryingToDriveBy()
         {
             if (Main.PlayerPed.PlayerInfo.CanDoDriveby == 0) return false;
@@ -252,13 +326,14 @@ namespace LibertyTweaks
 
             return false;
         }
+
         public static List<eWeaponType> GetWeaponInventory(bool IncludeMelee)
         {
             List<eWeaponType> inventory = new List<eWeaponType>();
 
             for (int i = 0; i <= 8; i++)
             {
-                GET_CHAR_WEAPON_IN_SLOT(Main.PlayerPed.GetHandle(), i, out int weaponInSlot, out _, out _);
+                GET_CHAR_WEAPON_IN_SLOT(Main.PlayerHandle, i, out int weaponInSlot, out _, out _);
                 if (weaponInSlot == 0) continue;
 
                 var info = IVWeaponInfo.GetWeaponInfo((uint)weaponInSlot);
@@ -275,27 +350,26 @@ namespace LibertyTweaks
 
         public static void PrintWeaponInventory()
         {
-            // Example to use WeaponInventory 
-            // Get the player's weapon inventory
             List<eWeaponType> inventory = GetWeaponInventory(true);
 
-            // Print each weapon in the inventory
             Main.Log("Player's Weapon Inventory:");
             foreach (eWeaponType weapon in inventory)
                 Main.Log($"- {weapon}");
         }
+
         public static Dictionary<eWeaponType, int> GetWeaponAmmoCounts()
         {
             Dictionary<eWeaponType, int> ammoCounts = new Dictionary<eWeaponType, int>();
 
             foreach (eWeaponType weapon in GetWeaponInventory(false))
             {
-                GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), (int)weapon, out int ammo);
+                GET_AMMO_IN_CHAR_WEAPON(Main.PlayerHandle, (int)weapon, out int ammo);
                 ammoCounts[weapon] = ammo;
             }
 
             return ammoCounts;
         }
+
         public static int GetSpecificWeaponAmmo(eWeaponType eWeaponType)
         {
             Dictionary<eWeaponType, int> ammoCounts = GetWeaponAmmoCounts();
@@ -304,25 +378,21 @@ namespace LibertyTweaks
             else
                 return 0;
         }
+
         public static bool CanReload()
         {
-            GET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), out int currentWeapon);
-            GET_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), currentWeapon, out int clipAmmo);
-            GET_MAX_AMMO_IN_CLIP(Main.PlayerPed.GetHandle(), currentWeapon, out int clipAmmoMax);
+            GET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, out int currentWeapon);
+            GET_AMMO_IN_CLIP(Main.PlayerHandle, currentWeapon, out int clipAmmo);
+            GET_MAX_AMMO_IN_CLIP(Main.PlayerHandle, currentWeapon, out int clipAmmoMax);
 
-            if (clipAmmo < clipAmmoMax
-                && clipAmmo > 0)
-                return true;
-            else
-                return false;
+            return clipAmmo < clipAmmoMax && clipAmmo > 0;
         }
+
         public static bool IsHoldingGun()
         {
-            if (GetCurrentWeaponInfo().WeaponFlags.Gun == true)
-                return true;
-            else
-                return false;
+            return GetCurrentWeaponInfo().WeaponFlags.Gun;
         }
+
         public static eWeaponType GetNextAvailableWeapon()
         {
             eWeaponType currentWeapon = (eWeaponType)GetCurrentWeaponType();
@@ -332,11 +402,11 @@ namespace LibertyTweaks
                 return eWeaponType.WEAPON_UNARMED;
 
             int currentIndex = inventory.IndexOf(currentWeapon);
-
             int nextIndex = (currentIndex + 1) % inventory.Count;
 
             return inventory[nextIndex];
         }
+
         public static eWeaponType GetPreviousAvailableWeapon()
         {
             eWeaponType currentWeapon = (eWeaponType)GetCurrentWeaponType();
@@ -346,10 +416,11 @@ namespace LibertyTweaks
                 return eWeaponType.WEAPON_UNARMED;
 
             int currentIndex = inventory.IndexOf(currentWeapon);
-
             int previousIndex = (currentIndex - 1 + inventory.Count) % inventory.Count;
+
             return inventory[previousIndex];
         }
+
         public static int GetNextWeaponAsInt()
         {
             List<eWeaponType> inventory = GetWeaponInventory(false);
@@ -361,10 +432,9 @@ namespace LibertyTweaks
             int currentIndex = inventory.FindIndex(weapon => (int)weapon == currentWeapon);
             int nextIndex = (currentIndex + 1) % inventory.Count;
 
-            eWeaponType nextWeapon = inventory[nextIndex];
-
-            return (int)nextWeapon;
+            return (int)inventory[nextIndex];
         }
+
         public static int GetPreviousWeaponAsInt()
         {
             List<eWeaponType> inventory = GetWeaponInventory(false);
@@ -376,25 +446,23 @@ namespace LibertyTweaks
             int currentIndex = inventory.FindIndex(weapon => (int)weapon == currentWeapon);
             int previousIndex = (currentIndex - 1 + inventory.Count) % inventory.Count;
 
-            eWeaponType previousWeapon = inventory[previousIndex];
-
-            return (int)previousWeapon;
+            return (int)inventory[previousIndex];
         }
+
         public static bool IsPlayerBlindfiring()
         {
-            if (!IS_PED_IN_COVER(Main.PlayerPed.GetHandle()))
+            if (!IS_PED_IN_COVER(Main.PlayerHandle))
                 return false;
 
             string[] animGroups = new string[]
             {
                 "cover_l_high_centre", "cover_l_high_corner", "cover_r_high_corner", "cover_r_high_centre",
                 "cover_l_low_centre", "cover_l_low_corner", "cover_r_low_corner", "cover_r_low_centre"
-
             };
 
             string[] animNames = new string[]
             {
-                "pistol_blindfire", "rifle_blindfire", "ak47_blindfire", 
+                "pistol_blindfire", "rifle_blindfire", "ak47_blindfire",
                 "rocket_blindfire", "shotgun_blindfire", "uzi_blindfire"
             };
 
@@ -402,7 +470,7 @@ namespace LibertyTweaks
             {
                 foreach (var name in animNames)
                 {
-                    if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), group, name))
+                    if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, group, name))
                     {
                         return true;
                     }
@@ -411,6 +479,7 @@ namespace LibertyTweaks
 
             return false;
         }
+
         public static (string animGroup, string animName) GetCurrentPlayerWeaponAnim()
         {
             string[] predefinedAnimGroups = new string[]
@@ -423,7 +492,6 @@ namespace LibertyTweaks
                 "jump_std", "jump_rifle"
             };
 
-            // Combines vanilla anim groups with addon ones
             string[] animGroups = new string[predefinedAnimGroups.Length + addonAnimGroups.Count];
             predefinedAnimGroups.CopyTo(animGroups, 0);
             addonAnimGroups.ToArray().CopyTo(animGroups, predefinedAnimGroups.Length);
@@ -433,14 +501,14 @@ namespace LibertyTweaks
                 "ds_aim_in", "ds_aim_loop", "ds_aim_out", "fire", "fire_crouch", "holster", "holster_2_aim", "holster_crouch",
                 "unholster", "unholster_crouch", "fire_up", "fire_down", "fire_alt", "fire_crouch_alt", "holster_up", "holster_down",
                 "unholster_up", "unholster_down", "unholster_alt", "unholster_crouch_alt", "pistol_blindfire", "rifle_blindfire",
-                "ak47_blindfire", "rocket_blindfire", "shotgun_blindfire", "jump_inair_l", "jump_inair_r", "reload", "reload_crouch",
+                "ak47_blindfire", "rocket_blindfire", "shotgun_blindfire", "jump_inair_l", "jump_inair_r", "reload", "reload_crouch", "p_load"
             };
 
             foreach (var group in animGroups)
             {
                 foreach (var name in animNames)
                 {
-                    if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), group, name))
+                    if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, group, name))
                     {
                         return (group, name);
                     }
@@ -449,22 +517,23 @@ namespace LibertyTweaks
 
             return (null, null);
         }
+
         public static bool IsDrivebying()
         {
             if (Main.PlayerPed.PlayerInfo.CanDoDriveby == 0) return false;
 
             string[] animations = new string[]
             {
-        "veh@drivebylow|ds_aim_in", "veh@drivebylow|ds_aim_loop", "veh@drivebylow|ds_aim_out",
-        "veh@drivebystd|ds_aim_in", "veh@drivebystd|ds_aim_loop", "veh@drivebystd|ds_aim_out",
-        "veh@drivebytruck|ds_aim_in", "veh@drivebytruck|ds_aim_loop", "veh@drivebytruck|ds_aim_out",
-        "veh@drivebyvan|ds_aim_in", "veh@drivebyvan|ds_aim_loop", "veh@drivebyvan|ds_aim_out"
+                "veh@drivebylow|ds_aim_in", "veh@drivebylow|ds_aim_loop", "veh@drivebylow|ds_aim_out",
+                "veh@drivebystd|ds_aim_in", "veh@drivebystd|ds_aim_loop", "veh@drivebystd|ds_aim_out",
+                "veh@drivebytruck|ds_aim_in", "veh@drivebytruck|ds_aim_loop", "veh@drivebytruck|ds_aim_out",
+                "veh@drivebyvan|ds_aim_in", "veh@drivebyvan|ds_aim_loop", "veh@drivebyvan|ds_aim_out"
             };
 
             foreach (var anim in animations)
             {
                 var parts = anim.Split('|');
-                if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), parts[0], parts[1]))
+                if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, parts[0], parts[1]))
                 {
                     return true;
                 }
@@ -472,9 +541,9 @@ namespace LibertyTweaks
 
             return false;
         }
+
         public static bool IsPlayerHolstering()
         {
-            // add addon weapons if ever using this 
             string[] animations = new string[]
             {
                 "gun@handgun|holster", "gun@handgun|holster_2_aim", "gun@handgun|holster_crouch",
@@ -500,7 +569,7 @@ namespace LibertyTweaks
             foreach (var anim in animations)
             {
                 var parts = anim.Split('|');
-                if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), parts[0], parts[1]))
+                if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, parts[0], parts[1]))
                 {
                     return true;
                 }
@@ -508,9 +577,9 @@ namespace LibertyTweaks
 
             return false;
         }
+
         public static bool IsPlayerUnHolstering()
         {
-            // add addon weapons if ever using this 
             string[] animations = new string[]
             {
                 "gun@handgun|unholster", "gun@handgun|unholster_crouch",
@@ -536,7 +605,7 @@ namespace LibertyTweaks
             foreach (var anim in animations)
             {
                 var parts = anim.Split('|');
-                if (IS_CHAR_PLAYING_ANIM(Main.PlayerPed.GetHandle(), parts[0], parts[1]))
+                if (IS_CHAR_PLAYING_ANIM(Main.PlayerHandle, parts[0], parts[1]))
                 {
                     return true;
                 }
@@ -544,23 +613,17 @@ namespace LibertyTweaks
 
             return false;
         }
+
         public static bool IsTwoHandedGun(int weapon)
         {
             if (weapon == 0) return false;
-
-            if (IVWeaponInfo.GetWeaponInfo((uint)weapon).WeaponFlags.TwoHanded)
-                return true;
-            else
-                return false;
+            return IVWeaponInfo.GetWeaponInfo((uint)weapon).WeaponFlags.TwoHanded;
         }
+
         public static bool IsHeavyGun(int weapon)
         {
             if (weapon == 0) return false;
-
-            if (IVWeaponInfo.GetWeaponInfo((uint)weapon).WeaponFlags.Heavy)
-                return true;
-            else
-                return false;
+            return IVWeaponInfo.GetWeaponInfo((uint)weapon).WeaponFlags.Heavy;
         }
     }
 }

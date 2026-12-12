@@ -8,15 +8,12 @@ namespace LibertyTweaks
     [ShowStaticFieldsInInspector]
     internal class StaminaProgression
     {
-        private static bool enable;
+        public static bool enable;
         private static bool enableTLADnerf;
         private static int savedStaminaLevel;
         private static int activeStaminaLevel;
         private static double milesOnFoot;
         private static double milesOnFootInitial;
-
-        // Optimization Stuff
-        private static int tickCounter = 0;
 
         private static bool firstFrame = true;
         private static bool hasSaved;
@@ -25,6 +22,13 @@ namespace LibertyTweaks
         public static int staminaLevel3;
         public static int staminaLevel2;
         public static int staminaLevel1;
+
+        public const int StaminaLevel0Max = 350;
+        public const int StaminaLevel1Max = 450;
+        public const int StaminaLevel2Max = 500;
+        public const int StaminaLevel3Max = 600;
+        public const int StaminaLevel4Max = 999;
+
         public static string section { get; private set; }
         public static void Init(SettingsFile Settings, string section)
         {
@@ -51,7 +55,6 @@ namespace LibertyTweaks
         }
         public static void Tick()
         {
-            tickCounter++;
             if (!enable)
                 return;
 
@@ -113,6 +116,21 @@ namespace LibertyTweaks
         {
             return milesOnFoot != milesOnFootInitial;
         }
+        public static int CurrentStaminaMax
+        {
+            get
+            {
+                switch (activeStaminaLevel)
+                {
+                    case 1: return StaminaLevel1Max;
+                    case 2: return StaminaLevel2Max;
+                    case 3: return StaminaLevel3Max;
+                    case 4: return StaminaLevel4Max;
+                    default: return StaminaLevel0Max;
+                }
+            }
+        }
+
         private static void AlterStaminaLevel(int level)
         {
             switch (level)
@@ -120,32 +138,32 @@ namespace LibertyTweaks
                 case 1:
                     if (Main.PlayerPed.PlayerInfo.Stamina > 450 && Main.PlayerPed.GetSpeed() >= 1)
                     {
-                        Main.PlayerPed.PlayerInfo.Stamina = 450;
+                        Main.PlayerPed.PlayerInfo.Stamina = StaminaLevel1Max;
                     }
                     break;
 
                 case 2:
                     if (Main.PlayerPed.PlayerInfo.Stamina > 550 && Main.PlayerPed.GetSpeed() >= 1)
                     {
-                        Main.PlayerPed.PlayerInfo.Stamina = 500;
+                        Main.PlayerPed.PlayerInfo.Stamina = StaminaLevel2Max;
                     }
                     break;
 
                 case 3:
                     if (Main.PlayerPed.PlayerInfo.Stamina > 600 && Main.PlayerPed.GetSpeed() >= 1)
                     {
-                        Main.PlayerPed.PlayerInfo.Stamina = 600;
+                        Main.PlayerPed.PlayerInfo.Stamina = StaminaLevel3Max;
                     }
                     break;
 
                 case 4:
-                    Main.PlayerPed.PlayerInfo.Stamina = 999;
+                    Main.PlayerPed.PlayerInfo.Stamina = StaminaLevel4Max;
                     break;
 
                 default:
                     if (Main.PlayerPed.PlayerInfo.Stamina > 350 && Main.PlayerPed.GetSpeed() >= 1)
                     {
-                        Main.PlayerPed.PlayerInfo.Stamina = 350;
+                        Main.PlayerPed.PlayerInfo.Stamina = StaminaLevel0Max;
                     }
                     break;
             }

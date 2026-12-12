@@ -79,7 +79,7 @@ namespace LibertyTweaks
             if (enableOnlyForMissions && !IVTheScripts.IsPlayerOnAMission())
                 return;
 
-            int activePedsCount = PedHelper.GetActivePedsCount(Main.PlayerPos, 35f, true, false);
+            int activePedsCount = PedAndVehicleHelper.GetActivePedsCount(Main.PlayerPos, 35f, true, false);
             if (activePedsCount > 2)
             {
                 ResetTarget();
@@ -106,7 +106,7 @@ namespace LibertyTweaks
 
         private static void FindTarget()
         {
-            foreach (var kvp in PedHelper.PedHandles)
+            foreach (var kvp in PedAndVehicleHelper.PedHandles)
             {
                 int handle = kvp.Value;
 
@@ -116,7 +116,7 @@ namespace LibertyTweaks
                 // Disabling car KillCam as it's a bit buggy atm
                 //if (Main.PlayerPed.IsInVehicle())
                 //{
-                //    GET_CAR_CHAR_IS_USING(Main.PlayerPed.GetHandle(), out int playerCar);
+                //    GET_CAR_CHAR_IS_USING(Main.PlayerHandle, out int playerCar);
                 //    if (HAS_CHAR_BEEN_DAMAGED_BY_CAR(handle, playerCar))
                 //    {
                 //        targetedPed = handle;
@@ -144,7 +144,7 @@ namespace LibertyTweaks
             GET_CHAR_COORDINATES(targetedPed, out Vector3 pos);
             cam.SetTargetPed(targetedPed);
 
-            cam.PointAtPed(Main.PlayerPed.GetHandle());
+            cam.PointAtPed(Main.PlayerHandle);
 
             // Car kills quite buggy so disabling for now as well
             //if (IS_CHAR_IN_ANY_CAR(targetedPed) || IS_CHAR_IN_ANY_HELI(targetedPed) || IS_CHAR_IN_ANY_BOAT(targetedPed))
@@ -169,7 +169,7 @@ namespace LibertyTweaks
             IVTimer.TimeScale2 = 0.2f;
             IVTimer.TimeScale3 = 0.2f;
 
-            _TASK_AIM_GUN_AT_COORD(Main.PlayerPed.GetHandle(), pos.X, pos.Y, pos.Z, 6000);
+            _TASK_AIM_GUN_AT_COORD(Main.PlayerHandle, pos.X, pos.Y, pos.Z, 6000);
 
             SET_TIMECYCLE_MODIFIER("church");
             SaveHudAndRadarState();
@@ -215,11 +215,11 @@ namespace LibertyTweaks
 
         private static void TransitionToPlayerCam()
         {
-            GET_PED_BONE_POSITION(Main.PlayerPed.GetHandle(), (uint)eBone.BONE_HEAD, Vector3.Zero, out Vector3 headPos);
-            GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS(Main.PlayerPed.GetHandle(), new Vector3(0f, 1.2f, 0.5f), out Vector3 offset);
+            GET_PED_BONE_POSITION(Main.PlayerHandle, (uint)eBone.BONE_HEAD, Vector3.Zero, out Vector3 headPos);
+            GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS(Main.PlayerHandle, new Vector3(0f, 1.2f, 0.5f), out Vector3 offset);
 
             cam.Unpoint();
-            cam.SetTargetPed(Main.PlayerPed.GetHandle());
+            cam.SetTargetPed(Main.PlayerHandle);
             cam.Position = offset;
             cam.PointAtCoord(headPos);
 
@@ -235,7 +235,7 @@ namespace LibertyTweaks
             IVTimer.TimeScale3 = 1f;
 
             killcamActive = true;
-            CLEAR_CHAR_TASKS(Main.PlayerPed.GetHandle());
+            CLEAR_CHAR_TASKS(Main.PlayerHandle);
             CLEAR_TIMECYCLE_MODIFIER();
 
             RestoreHudAndRadarState();

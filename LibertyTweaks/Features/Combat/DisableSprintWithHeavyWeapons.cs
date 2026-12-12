@@ -8,10 +8,10 @@ namespace LibertyTweaks
     {
         private static bool enable;
         private static bool toggled;
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            DisableSprintWithHeavyWeapons.section = section;
+            DisableSprintWithHeavyWeapons.Section = section;
             enable = settings.GetBoolean(section, "Disable Sprint With Heavy Weapons", false);
 
             if (enable)
@@ -19,7 +19,7 @@ namespace LibertyTweaks
         }
         public static void Tick()
         {
-            if (!enable || IS_PAUSE_MENU_ACTIVE() || IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()))
+            if (!enable || IS_PAUSE_MENU_ACTIVE() || IS_CHAR_IN_ANY_CAR(Main.PlayerHandle))
                 return;
 
             IVWeaponInfo weapon = WeaponHelpers.GetCurrentWeaponInfo();

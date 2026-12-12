@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Linq;
+using static LibertyTweaks.BuffServices;
+using static LibertyTweaks.TrackerServices;
 
 namespace LibertyTweaks
 {
@@ -33,33 +35,24 @@ namespace LibertyTweaks
         /// <param name="section"></param>
         public static void Init(SettingsFile settings, string section)
         {
-            int index = 1;
+            TrackerServiceLocations.Clear();
 
-            while (true)
+            var locations = CoordLocationLoader.LoadFromFile(
+            @"IVSDKDotNet\scripts\LibertyTweaks\PersonalVehicles\TrackerServiceLocations.txt",
+            message => Main.Log(message));
+
+            if (PersonalVehicleHandler.EnableTrackerServiceLocations)
             {
-                string key = $"TrackerServiceLocation{index}";
-                string value = settings.GetValue(section, key, null);
-
-                if (string.IsNullOrEmpty(value))
-                    break;
-
-                Vector3 location = CommonHelpers.ParseVector3(value);
-                if (location != Vector3.Zero)
-                {
-                    TrackerServiceLocations.Add(new TrackerServiceLocation(location));
-                }
-                else
-                {
-                    Main.Log($"Invalid Vector3 format for {key}: {value}");
-                }
-
-                index++;
+                foreach (var loc in locations)
+                    TrackerServiceLocations.Add(new TrackerServiceLocation(loc.ToVector3()));
             }
 
             Main.Log($"Loaded {TrackerServiceLocations.Count} tracker service locations.");
         }
         public static void ManageBlips()
         {
+            if (!CanPlayerUseTrackerService()) return;
+
             foreach (var trackerService in TrackerServiceLocations)
             {
                 if (!trackerService.Spawned && trackerService.Unlocked)
@@ -83,15 +76,17 @@ namespace LibertyTweaks
         /// </summary>
         public static void HasFoundTrackerLocation()
         {
+            if (!CanPlayerUseTrackerService() || !WouldTrackerServiceBeAcceptedNoText())
+                return;
+
             foreach (var trackerService in TrackerServiceLocations)
             {
                 if (!trackerService.Unlocked && Vector3.Distance(Main.PlayerPos, trackerService.Location) < 50f)
                 {
-                    trackerService.Unlocked = true;
-                    Main.Log($"Unlocked tracker service '{trackerService.Location}'!");
-
-                    if (!TrackerServiceLocations.Any(ts => ts.Unlocked && ts != trackerService))
+                    if (CanPlayerUseTrackerService())
                     {
+                        trackerService.Unlocked = true;
+                        Main.Log($"Unlocked tracker service '{trackerService.Location}'");
                         PlayTutorial();
                     }
                 }
@@ -99,11 +94,11 @@ namespace LibertyTweaks
         }
         private static void PlayTutorial()
         {
-            Main.ShowMessage("A nearby Tracker Service is available. Tracker Services let you keep track of your personal vehicle.");
+            Main.TryShowMessage("You've found a tracker service location. These services allow you keep track of your personal vehicle.");
 
             Main.TheDelayedCaller.Add(TimeSpan.FromSeconds(8), "Main", () =>
             {
-                Main.ShowMessage("Tracked Vehicles will also be delivered to you after missions or death. You may also store your weapons in them.");
+                Main.TryShowMessage("While tracking your personal vehicle, it will be delivered to you after missions or death.");
             });
         }
         /// <summary>
@@ -117,6 +112,7 @@ namespace LibertyTweaks
             foreach (var service in TrackerServices.TrackerServiceLocations)
             {
                 var distance = Vector3.Distance(service.Location, Main.PlayerPed.Matrix.Pos);
+                CommonHelpers.DrawArrow(service.Location, 1f, System.Drawing.Color.White, 90);
 
                 if (service.Unlocked && service.Spawned && distance < 5)
                 {
@@ -163,7 +159,7 @@ namespace LibertyTweaks
         /// </summary>
         private static bool WouldTrackerServiceBeAccepted()
         {
-            if (PersonalVehicleHandler.trackerVehicle.GetHandle() == Main.PlayerVehicle.GetHandle())
+            if (PersonalVehicleHandler.TrackedVehicle.GetHandle() == Main.PlayerVehicle.GetHandle())
             {
                 ShowMessageOnce("You already have a tracker on this vehicle.");
                 return false;
@@ -194,15 +190,45 @@ namespace LibertyTweaks
         }
 
         /// <summary>
+        /// Determines whether the tracker service would be denied based on vehicle state & player circumstance.
+        /// Does not show text.
+        /// </summary>
+        private static bool WouldTrackerServiceBeAcceptedNoText()
+        {
+            if (PersonalVehicleHandler.TrackedVehicle.GetHandle() == Main.PlayerVehicle.GetHandle())
+            {
+                return false;
+            }
+            if (Main.PlayerPed.PlayerInfo.GetMoney() < TrackerServices.DeterminePrice())
+            {
+                return false;
+            }
+            if (Main.PlayerWantedLevel > 0)
+            {
+                return false;
+            }
+            if (Main.PlayerVehicle.GetHealth() < 600)
+            {
+                return false;
+            }
+            if (IVTheScripts.IsPlayerOnAMission())
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Determine if the player can actually use the tracker service based off circumstance.
         /// </summary>
         private static bool CanPlayerUseTrackerService()
         {
             return IS_PLAYER_PLAYING(Main.PlayerIndex) &&
-                   IS_CHAR_IN_ANY_CAR(Main.PlayerPed.GetHandle()) &&
+                   IS_CHAR_IN_ANY_CAR(Main.PlayerHandle) &&
                    !IS_CAR_DEAD(Main.PlayerVehicle.GetHandle()) &&
                    !IVTheScripts.IsPlayerOnAMission() &&
-                   PersonalVehicleHandler.trackerVehicle.GetHandle() != Main.PlayerVehicle.GetHandle();
+                   PersonalVehicleHandler.TrackedVehicle.GetHandle() != Main.PlayerVehicle.GetHandle();
         }
         /// <summary>
         /// Plays sound effects for setting the tracker.

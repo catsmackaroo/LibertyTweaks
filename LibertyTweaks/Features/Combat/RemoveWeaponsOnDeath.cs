@@ -3,6 +3,7 @@ using IVSDKDotNet;
 using IVSDKDotNet.Enums;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using static IVSDKDotNet.Native.Natives;
 
 // Credits: ClonkAndre & catsmackaroo
@@ -31,13 +32,15 @@ namespace LibertyTweaks
         private static int SniperPrice;
         private static int HeavyPrice;
         private static int ThrownPrice;
-        private static readonly int DefaultPrice;
         private static int CompletePrice = 0;
-        public static string section { get; private set; }
+
+        private static Vector3? bribeNotificationPosition = null;
+        private const float BribeRange = 20.0f;
+        public static string Section { get; private set; }
 
         public static void Init(SettingsFile settings, string section)
         {
-            RemoveWeaponsOnDeath.section = section;
+            RemoveWeaponsOnDeath.Section = section;
             enable = settings.GetBoolean(section, "Remove Weapons On Death", false);
 
             SmallPistolPrice = settings.GetInteger(section, "Remove Weapons On Death - Small Pistol Price", 500);
@@ -52,14 +55,12 @@ namespace LibertyTweaks
             if (enable)
                 Main.Log("script initialized...");
         }
-
-
         public static void Tick()
         {
-            if (!enable || Main.PlayerPed == null)
+            if (!enable)
                 return;
 
-            if (IS_CHAR_DEAD(Main.PlayerPed.GetHandle()) && !inventoryRemoved)
+            if (IS_CHAR_DEAD(Main.PlayerHandle) && !inventoryRemoved)
             {
                 GrabAndRemoveInventory();
                 inventoryRemoved = true;
@@ -70,15 +71,28 @@ namespace LibertyTweaks
             if (missionsComplete == 0)
                 return;
 
-            if (!IS_CHAR_DEAD(Main.PlayerPed.GetHandle()) && inventoryRemoved)
+            if (!IS_CHAR_DEAD(Main.PlayerHandle) && inventoryRemoved)
             {
                 ShowBribeNotification();
                 inventoryRemoved = false;
             }
 
-            if (messageShown && NativeControls.IsGameKeyPressed(0, GameKey.Action) && IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("PLACEHOLDER_1"))
+            if (messageShown && NativeControls.IsGameKeyPressed(0, GameKey.Action) && bribeNotificationPosition != null)
             {
-                RestoreWeapons();
+                if (bribeNotificationPosition.HasValue)
+                {
+                    float distance = Vector3.Distance(Main.PlayerPos, bribeNotificationPosition.Value);
+                    //IVGame.ShowSubtitleMessage(distance.ToString());
+
+                    if (distance <= BribeRange)
+                    {
+                        RestoreWeapons();
+                    }
+                    else
+                    {
+                        bribeNotificationPosition = null;
+                    }
+                }
             }
         }
 
@@ -87,25 +101,26 @@ namespace LibertyTweaks
             inventory = WeaponHelpers.GetWeaponInventory(false);
             ammo = WeaponHelpers.GetWeaponAmmoCounts();
 
-            hadBat = HAS_CHAR_GOT_WEAPON(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_BASEBALLBAT);
-            hadKnife = HAS_CHAR_GOT_WEAPON(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_KNIFE);
-            hadParachute = HAS_CHAR_GOT_WEAPON(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_EPISODIC_21);
+            hadBat = HAS_CHAR_GOT_WEAPON(Main.PlayerHandle, (int)eWeaponType.WEAPON_BASEBALLBAT);
+            hadKnife = HAS_CHAR_GOT_WEAPON(Main.PlayerHandle, (int)eWeaponType.WEAPON_KNIFE);
+            hadParachute = HAS_CHAR_GOT_WEAPON(Main.PlayerHandle, (int)eWeaponType.WEAPON_EPISODIC_21);
 
-            REMOVE_ALL_CHAR_WEAPONS(Main.PlayerPed.GetHandle());
+            REMOVE_ALL_CHAR_WEAPONS(Main.PlayerHandle);
 
             if (hadBat)
-                GIVE_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_BASEBALLBAT, 1, true);
+                GIVE_WEAPON_TO_CHAR(Main.PlayerHandle, (int)eWeaponType.WEAPON_BASEBALLBAT, 1, true);
             if (hadKnife)
-                GIVE_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_KNIFE, 1, true);
+                GIVE_WEAPON_TO_CHAR(Main.PlayerHandle, (int)eWeaponType.WEAPON_KNIFE, 1, true);
             if (hadParachute)
-                GIVE_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_EPISODIC_21, 1, true);
+                GIVE_WEAPON_TO_CHAR(Main.PlayerHandle, (int)eWeaponType.WEAPON_EPISODIC_21, 1, true);
 
             hadBat = false;
             hadKnife = false;
             hadParachute = false;
-            SET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), (int)eWeaponType.WEAPON_UNARMED, true);
-        }
+            SET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, (int)eWeaponType.WEAPON_UNARMED, true);
 
+            Main.Log($"Removed all player weapons...");
+        }
         private static void ShowBribeNotification()
         {
             if (!IS_HELP_MESSAGE_BEING_DISPLAYED())
@@ -114,10 +129,11 @@ namespace LibertyTweaks
                 {
                     BribeForWeaponsNotification(inventory);
                     messageShown = true;
+                    bribeNotificationPosition = Main.PlayerPos;
+                    return;
                 });
             }
         }
-
         private static void RestoreWeapons()
         {
             if (Main.PlayerPed.PlayerInfo.GetMoney() < CompletePrice)
@@ -129,19 +145,20 @@ namespace LibertyTweaks
             foreach (var weapon in inventory)
             {
                 int ammoToGive = ammo.ContainsKey(weapon) ? ammo[weapon] : 0;
-                GIVE_WEAPON_TO_CHAR(Main.PlayerPed.GetHandle(), (int)weapon, ammoToGive, true);
+                GIVE_WEAPON_TO_CHAR(Main.PlayerHandle, (int)weapon, ammoToGive, true);
                 Main.Log($"Restored weapon: {weapon} with ammo: {ammoToGive}");
             }
 
             IVPlayerInfoExtensions.RemoveMoney(Main.PlayerPed.PlayerInfo, CompletePrice);
-            SET_CURRENT_CHAR_WEAPON(Main.PlayerPed.GetHandle(), oldWeap, true);
+            SET_CURRENT_CHAR_WEAPON(Main.PlayerHandle, oldWeap, true);
             CompletePrice = 0;
 
             if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("PLACEHOLDER_1"))
-            {
                 CLEAR_HELP();
-                messageShown = false;
-            }
+
+
+            messageShown = false;
+            bribeNotificationPosition = null;
         }
 
         private static void BribeForWeaponsNotification(List<eWeaponType> inventory)
@@ -189,10 +206,6 @@ namespace LibertyTweaks
                 if (weaponGroupPrices.ContainsKey(group))
                 {
                     CompletePrice += weaponGroupPrices[group];
-                }
-                else
-                {
-                    CompletePrice += DefaultPrice;
                 }
             }
 

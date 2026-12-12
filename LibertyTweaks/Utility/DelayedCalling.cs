@@ -35,27 +35,36 @@ public class DelayedCalling
     /// </summary>
     public void Process()
     {
+        List<DelayedCall> toExecute = null;
         DateTime now = DateTime.UtcNow;
 
-        for (int i = 0; i < delayedCalls.Count; i++)
+        lock (delayedCalls)
         {
-            DelayedCall delayedCall = delayedCalls[i];
-
-            if (delayedCall.CallIn < now)
+            for (int i = delayedCalls.Count - 1; i >= 0; i--)
             {
-                try
+                var delayedCall = delayedCalls[i];
+                if (delayedCall.CallIn < now)
                 {
-                    // Execute the delayed call
-                    delayedCall.TheAction?.Invoke();
+                    if (toExecute == null)
+                        toExecute = new List<DelayedCall>();
+                    toExecute.Add(delayedCall);
+                    delayedCalls.RemoveAt(i);
                 }
-                catch (Exception ex)
-                {
-                    // Log the error
-                    LogError($"An error occurred while processing delayed call for {delayedCall.CallerName}! Details: {ex}");
-                }
+            }
+        }
 
-                delayedCalls.RemoveAt(i);
-                i--;
+        if (toExecute == null)
+            return;
+
+        foreach (var delayedCall in toExecute)
+        {
+            try
+            {
+                delayedCall.TheAction?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                LogError($"An error occurred while processing delayed call for {delayedCall.CallerName}! Details: {ex}");
             }
         }
     }
@@ -89,7 +98,6 @@ public class DelayedCalling
         }
     }
 
-    // Replace with your own logging mechanism if available
     private void LogError(string message)
     {
         IVGame.Console.PrintError(message);

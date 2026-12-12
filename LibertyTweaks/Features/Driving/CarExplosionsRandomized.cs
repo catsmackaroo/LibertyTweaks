@@ -27,7 +27,7 @@ namespace LibertyTweaks
             if (!enable)
                 return;
 
-            foreach (var veh in PedHelper.VehHandles)
+            foreach (var veh in PedAndVehicleHelper.VehHandles)
             {
                 int vehicleHandle = veh.Value;  
 
@@ -42,7 +42,15 @@ namespace LibertyTweaks
 
                 if (IS_CAR_ON_FIRE(vehicleHandle))
                 {
-                    int rndTimer = Main.GenerateRandomNumber(-999, 0);
+                    var willExplode = Main.GenerateRandomNumber(0, 100) < 50;
+
+                    if (!willExplode)
+                    {
+                        attachedVehicles.Add(vehicleHandle);
+                        continue;
+                    }
+
+                    int rndTimer = Main.GenerateRandomNumber(-950, 0);
                     SET_PETROL_TANK_HEALTH(vehicleHandle, rndTimer);
                     attachedVehicles.Add(vehicleHandle);
                 }

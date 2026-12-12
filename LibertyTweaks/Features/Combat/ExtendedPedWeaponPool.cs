@@ -50,10 +50,10 @@ namespace LibertyTweaks
                 return $"Episode: {Episode}, Area: {Area}, PedTypes: [{string.Join(", ", PedTypes)}], Weapons: [{string.Join(", ", Weapons)}]";
             }
         }
-        public static string section { get; private set; }
+        public static string Section { get; private set; }
         public static void Init(SettingsFile settings, string section)
         {
-            ExtendedPedWeaponPool.section = section;
+            ExtendedPedWeaponPool.Section = section;
             enable = settings.GetBoolean(section, "Extended Weapon Pool", false);
 
             if (enable)
@@ -133,6 +133,15 @@ namespace LibertyTweaks
                 ExecuteWeaponOverrides();
                 lastExecutionTime = now;
             }
+
+            foreach (var ped in processedPeds)
+            {
+                if (!DOES_CHAR_EXIST(ped) || IS_CHAR_DEAD(ped))
+                {
+                    processedPeds.Remove(ped);
+                    break;
+                }
+            }
         }
 
         private static void ExecuteWeaponOverrides()
@@ -150,6 +159,8 @@ namespace LibertyTweaks
                 int ped = (int)pedPool.GetIndex(pedPtr);
 
                 if (processedPeds.Contains(ped)) continue;
+
+                if (IS_CHAR_DEAD(ped) || !DOES_CHAR_EXIST(ped)) continue;
 
                 GET_PED_TYPE(ped, out uint pType);
                 IVPed pPed = NativeWorld.GetPedInstanceFromHandle(ped);
